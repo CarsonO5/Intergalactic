@@ -356,6 +356,7 @@ function proxyUrl(url) {
       <a class="sbl" onclick="sv('browser')" data-v="browser"><i class="fas fa-globe"></i><span>Browser</span></a>
       <a class="sbl" onclick="sv('movies')" data-v="movies"><i class="fas fa-film"></i><span>Movies</span></a>
       <a class="sbl" onclick="sv('music')" data-v="music"><i class="fas fa-music"></i><span>Music</span></a>
+      <a class="sbl" onclick="sv('edit')" data-v="edit"><i class="fas fa-wand-magic-sparkles"></i><span>Claude Edit</span></a>
     </nav>
     <div class="sb-bot">
       <a class="sbl" onclick="sv('linkfinder')" data-v="linkfinder"><i class="fas fa-search"></i><span>Link Finder</span></a>
@@ -513,6 +514,11 @@ function proxyUrl(url) {
           <iframe id="mvframe" allowfullscreen></iframe>
         </div>
       </div>
+    </div>
+
+    <!-- CLAUDE EDIT (loaded on first open) -->
+    <div id="v-edit" class="view" style="overflow:hidden;background:#000;">
+      <iframe id="editframe" data-src="/edit.html" title="Claude larp edit" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>
     </div>
 
     <!-- MUSIC -->
@@ -693,6 +699,12 @@ function sv(id){
     v.style.display = id==='home' ? 'flex' : 'block'; // explicitly show the active view
   }
   const l=document.querySelector(`[data-v="${id}"]`);if(l)l.classList.add('on');
+  // Claude Edit: lazy-load the iframe, and pause it whenever another view is opened
+  const ef=document.getElementById('editframe');
+  if(ef){
+    if(id==='edit'&&!ef.getAttribute('src')) ef.src=ef.dataset.src;
+    else if(id!=='edit'&&ef.contentWindow) ef.contentWindow.postMessage('pause','*');
+  }
 }
 
 // HOME COLUMNS
