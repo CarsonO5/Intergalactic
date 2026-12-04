@@ -64,8 +64,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13
 #main{flex:1;overflow:hidden;position:relative;}
 .view{display:none;height:100%;overflow-y:auto;position:absolute;inset:0;}
 .view.on{display:block;}
-.edpick{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:3px;padding:3px;border-radius:999px;background:rgba(6,6,12,.72);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.75;transition:opacity .2s;}
+.edpick{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:3px;padding:3px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;border-radius:999px;background:rgba(6,6,12,.72);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.75;transition:opacity .2s;}
 .edpick:hover,.edpick:focus-within{opacity:1;}
+.edpick::-webkit-scrollbar{display:none;}
 .edpick button{font-family:var(--font);font-size:10.5px;font-weight:700;letter-spacing:1.5px;padding:6px 12px;border-radius:999px;border:0;background:none;color:rgba(226,232,240,.6);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;}
 .edpick button:hover{color:var(--text);}
 .edpick button.on{background:#ECE8E1;color:#050507;}
@@ -527,6 +528,7 @@ function proxyUrl(url) {
         <button class="on" data-src="/edit.html" data-title="Claude larp edit" aria-pressed="true">01 · LARP</button>
         <button data-src="/numbers.html" data-title="Claude by the numbers" aria-pressed="false">02 · BY THE NUMBERS</button>
         <button data-src="/core.html" data-title="Claude same core" aria-pressed="false">03 · SAME CORE</button>
+        <button data-src="/context.html" data-title="Claude full context" aria-pressed="false">04 · FULL CONTEXT</button>
       </div>
       <iframe id="editframe" data-src="/edit.html" title="Claude larp edit" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>
     </div>
