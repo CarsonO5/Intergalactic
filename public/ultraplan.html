@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Claude Ultra Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Geist+Mono:wght@400;600;700&family=Geist:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+/*
+  CLAUDE // ULTRA PLAN  (edit 05)
+  The Ultra plan (Max 20x, renamed), drawn as an architectural plan and then built.
+  - Paper sheet: a single room is the Pro plan at 1x; the drawing scales to ten rooms (10x the Pro
+    plan's usage), a week chart (one weekly limit), and a clock with a five-hour wedge that gets
+    stamped NONE (verified Ultra accounts have no five-hour limit).
+  - Drop: hard cut to cobalt. The plan extrudes into a skyline; the laptop closes and a cloud session
+    keeps running; "Max 20x" is struck out and re-lettered "Ultra"; how to check: Settings > Usage.
+  - 32,768 particles, one GPU morph shader; on paper they are ink, on cobalt the same colours invert.
+  - Soundtrack: an original 132 BPM 2-step / UK garage beat synthesized in the browser: swung drums,
+    an octave-bending supersaw on the drop, a "closed laptop" low-pass bar, pen-tick FM plucks.
+*/
+:root{--coral:#D97757;--bone:#ECE8E1;--ink:#1A1714;--paper:#F5F0E8;--muted:#8A8890;--cobalt:#2E5BFF;--line:rgba(236,232,225,.13);}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;color:var(--bone);font-family:'Geist Mono',ui-monospace,Menlo,monospace;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#ambient{position:fixed;left:-10%;top:-10%;width:120%;height:120%;filter:blur(50px) saturate(1.4) brightness(.45);z-index:0;pointer-events:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
+#view{width:min(100vw,100dvh*9/16);height:min(100dvh,100vw*16/9);display:block;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 30px 120px rgba(0,0,0,.85)}
+.render #ambient,.render #start,.render #ctl{display:none!important}
+#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,rgba(5,5,7,.5),rgba(0,0,0,.9));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);transition:opacity .35s}
+#start.gone{opacity:0;pointer-events:none}
+.card{width:min(380px,100%);text-align:center;padding:30px 26px 24px;border-radius:22px;background:rgba(8,8,11,.84);border:1px solid var(--line);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.kicker{font-size:10px;letter-spacing:4px;color:var(--muted)}
+.mascot{display:block;margin:18px auto 6px;width:64px;height:64px}
+.card h1{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:500;font-size:76px;line-height:.95;margin:6px 0 2px;color:var(--bone)}
+.card .sub{font-size:13px;font-weight:700;letter-spacing:3px;color:var(--coral)}
+.eqline{margin:14px 0 0;font-size:11px;color:var(--muted);line-height:1.7}
+.meta{display:flex;justify-content:center;gap:14px;margin:12px 0 20px;font-size:11px;color:var(--muted)}
+#play{width:100%;height:52px;border-radius:14px;background:var(--bone);color:var(--ink);font-weight:700;font-size:14px;letter-spacing:2px;transition:transform .12s,filter .2s;position:relative;overflow:hidden}
+#play:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.05)}
+#play:disabled{background:rgba(236,232,225,.1);color:var(--bone);cursor:progress}
+#play .prog{position:absolute;left:0;top:0;bottom:0;background:rgba(46,91,255,.55);width:0;transition:width .2s}
+#play span{position:relative}
+.opt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+.opt input{accent-color:var(--coral);width:15px;height:15px}
+.warn{margin-top:14px;font-size:10.5px;line-height:1.6;color:rgba(236,232,225,.38)}
+#ctl{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;width:min(560px,calc(100vw - 32px));display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:rgba(8,8,11,.8);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:opacity .3s,transform .3s}
+#ctl.hide{opacity:0;transform:translate(-50%,10px);pointer-events:none}
+.ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;transition:background .15s}
+.ib:hover{background:rgba(236,232,225,.08)}
+.ib svg{width:17px;height:17px;fill:currentColor}
+#bar{flex:1;height:36px;position:relative;cursor:pointer;touch-action:none;min-width:60px}
+#track{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:rgba(236,232,225,.13);overflow:hidden}
+#fill{position:absolute;left:0;top:0;bottom:0;background:var(--coral);width:0}
+#marks{position:absolute;inset:0;pointer-events:none}
+#marks i{position:absolute;top:50%;width:2px;height:10px;margin-top:-5px;background:rgba(236,232,225,.35);border-radius:1px}
+#marks b{position:absolute;bottom:-2px;font-size:8px;font-weight:400;color:rgba(236,232,225,.35);transform:translateX(-2px);white-space:nowrap}
+#time{font-size:11px;color:var(--muted);min-width:76px;text-align:center;font-variant-numeric:tabular-nums}
+#bRec{width:auto;padding:0 10px;font-size:11px;font-weight:700;letter-spacing:1px;color:#FF7A7A;gap:6px;display:flex;align-items:center}
+#bRec.on{background:rgba(255,90,90,.16);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{color:rgba(255,122,122,.35)}}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:6;padding:9px 14px;border-radius:12px;background:rgba(8,8,11,.92);border:1px solid var(--line);font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+#toast.on{opacity:1}
+@media (max-width:440px){#marks b{display:none}#time{min-width:0;font-size:10px}.wavb{display:none!important}}
+</style>
+</head>
+<body>
+<canvas id="ambient" width="72" height="128"></canvas>
+<div id="stage"><canvas id="view" aria-label="Claude ultra plan edit"></canvas></div>
+
+<div id="start">
+  <div class="card">
+    <div class="kicker">INTERGALACTIC PRESENTS · EDIT 05</div>
+    <svg class="mascot" id="mark" viewBox="-12 -12 24 24" aria-hidden="true"></svg>
+    <h1>Claude</h1>
+    <div class="sub">ULTRA PLAN</div>
+    <p class="eqline">10× the Pro plan’s usage, every week<br>drawn as a plan, built as a skyline</p>
+    <div class="meta"><span>0:29</span><span>·</span><span>132 BPM</span><span>·</span><span>9:16</span></div>
+    <button id="play" disabled><div class="prog" id="prog"></div><span id="playlbl">LOADING…</span></button>
+    <label class="opt"><input type="checkbox" id="reduce"> reduce flashing</label>
+    <p class="warn">⚠ flashing lights &amp; fast cuts · 🎧 headphones recommended<br>space play/pause · ← → jump a bar · F fullscreen</p>
+  </div>
+</div>
+
+<div id="ctl" class="hide">
+  <button class="ib" id="bPlay" title="Play / pause (space)"><svg viewBox="0 0 24 24" id="icoPlay"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+  <button class="ib" id="bRestart" title="Restart (R)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+  <div id="bar"><div id="track"><div id="fill"></div></div><div id="marks"></div></div>
+  <span id="time">0:00 / 0:29</span>
+  <button class="ib" id="bRec" title="Export the edit as a video file">● REC</button>
+  <button class="ib wavb" id="bWav" title="Download the beat (.wav)"><svg viewBox="0 0 24 24"><path d="M12 3v10.6a4 4 0 1 0 2 3.4V7h4V3z"/></svg></button>
+  <button class="ib" id="bFull" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+(() => {
+'use strict';
+
+/* ════════════════════════════════════════════════════════════
+   0. CONSTANTS / MATH
+   ════════════════════════════════════════════════════════════ */
+const W = 720, H = 1280, TAU = Math.PI * 2, PI = Math.PI;
+const BPM = 132, STEP = 60 / BPM / 4, BEAT = STEP * 4, BAR = BEAT * 4;   // ≈ .114 / .455 / 1.818 s
+const at = (bar, step = 0) => bar * BAR + step * STEP;
+const NBARS = 16, DUR = at(NBARS);                                         // ≈ 29.1 s
+const SR = 44100, SWING = .016;                                            // 2-step swing: odd 16ths land 16 ms late
+const RENDER = new URLSearchParams(location.search).has('render');
+const T = { scale: at(1), groove: at(2), week: at(3), clock: at(4), stamp: at(5), build: at(5, 8), drop: at(6), orbit: at(7), lid: at(8), rename: at(9), usage: at(10), recap: at(11), drop2: at(12), build2: at(13), suck: at(13, 8), star: at(14), end: at(15) };
+const isCob = t => (t >= T.drop && t < T.usage) || (t >= T.drop2 && t < T.star);   // full-bleed cobalt sections
+const isLid = t => t >= T.lid && t < T.rename;                                       // the "closed laptop" bar
+
+const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, k) => a + (b - a) * k;
+const fract = x => x - Math.floor(x);
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const rnd = i => fract(Math.sin(i * 127.1 + 311.7) * 43758.5453123);
+const eOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eOutBack = x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2);
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * r()); }
+function strHash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+const hzm = m => 440 * Math.pow(2, (m - 69) / 12);
+const C = { coral: '#D97757', coralD: '#B9532F', paper: '#F5F0E8', card: '#FFFFFF', ink: '#1A1714', term: '#211D1A', graphite: '#6F675E', rule: '#DDD5C9', cobalt: '#2E5BFF', cobaltT: '#A9BCFF', mint: '#1FA971', rose: '#E5484D', butter: '#F4C34F', bone: '#ECE8E1' };
+const FF = { serif: "'Fraunces', Georgia, 'Times New Roman', serif", sans: "'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", mono: "'Geist Mono', ui-monospace, Menlo, Consolas, monospace", hand: "'Architects Daughter', 'Comic Sans MS', cursive" };
+// every claim on screen, in one place (checked against the Ultra plan support article and the Claude Code docs)
+const TEXT = {
+  open: 'every plan starts as a drawing.',
+  scale: 'this one’s drawn at 10×.',
+  usage: '10× the Pro plan’s usage',
+  week: 'every week.',
+  clock: 'the five-hour limit?',
+  stamp: 'NONE',
+  stampFoot: '*verified Ultra accounts don’t have one',
+  build: 'now build something.',
+  close: 'close the laptop.',
+  keeps: 'it keeps building.',
+  chip: 'cloud session · running',
+  chipNote: 'Claude Code on the web',
+  rename: 'Max 20x is now called Ultra.',
+  renameSub: 'existing subscribers moved over · no price change',
+  verifyQ: 'verified yet?',
+  verifyA: 'check Settings › Usage',
+  verifyNote: 'no “Current session” bar = verified',
+  recap: ['10×', 'weekly', 'no 5h limit*', 'Ultra'],
+  recapFoot: '*verified accounts',
+  bigger: 'plan bigger.',
+  title: 'Claude', plan: 'ULTRA PLAN', tag: 'drawn to scale.',
+};
+
+/* ════════════════════════════════════════════════════════════
+   1. THE SCORE — one event list drives the audio and the visuals
+   ════════════════════════════════════════════════════════════ */
+// F major, swung UK garage / 2-step at 132. Fmaj9 · Am9 · Bbmaj9 · C9, a Dm9 → C/E walk into the last hit.
+// Set pieces: an octave-bending supersaw on the drop (the plan standing up), a "closed laptop" bar where the
+// main bus is low-passed while the hats and vocal stay crisp, and twelve pen ticks that draft the asterisk.
+const CH = ['F', 'Am', 'F', 'Am', 'Bb', 'Csus', 'F', 'Am', 'Bb', 'C', 'F', 'Am', 'Bb', 'Dm', 'F', 'F'];
+const CHD = {
+  F: { r: 29, v: [53, 57, 60, 64, 67] }, Am: { r: 33, v: [57, 60, 64, 67, 71] }, Bb: { r: 34, v: [58, 62, 65, 69, 72] },
+  Csus: { r: 36, v: [60, 65, 67, 70, 74] }, C: { r: 36, v: [60, 64, 67, 70, 74] }, Dm: { r: 38, v: [62, 65, 69, 72, 76] }, CE: { r: 40, v: [52, 55, 60, 64, 67] },
+};
+const EXT = [41, 48, 57, 64, 67];                    // the extrusion chord: F2 C3 A3 E4 G4
+const ARP = { F: [65, 69, 72, 76, 79, 76, 72, 69], Am: [69, 72, 76, 79, 83, 79, 76, 72] };
+const sec = steps => +(steps * STEP).toFixed(4);
+const sw = s => (Math.floor(s) % 2 ? SWING : 0);
+
+function buildScore() {
+  const E = { kick: [], snare: [], clap: [], rim: [], hat: [], ohat: [], crash: [], impact: [], whoosh: [], zip: [], scrape: [], thunk: [], key: [], tap: [], riser: [], rcrash: [], pad: [], organ: [], pen: [], saw: [], sub: [], reese: [], vox: [] };
+  const A = { k: [[0, 1], [10, .9]], s: [4, 12], r: [7, 14] }, B = { k: [[0, 1], [7, .8], [10, .9], [15, .4]], s: [4, 12], r: [3, 11, 15] };
+  const HATS = [1, 2, 3, 5, 7, 9, 10, 11, 13, 15], OH = [6, 14];
+  const groove = (bar, P, o = {}) => {
+    const from = o.from ?? 0, upto = o.upto ?? 16, ch = CHD[o.ch || CH[bar]], inR = s => s >= from && s < upto;
+    const ks = P.k.filter(([s]) => inR(s));
+    ks.forEach(([s, v], j) => {
+      E.kick.push({ t: at(bar, s) + sw(s), v: v * (o.kv ?? 1) });
+      if (o.sub !== false && v > .5) { const nx = j + 1 < ks.length ? ks[j + 1][0] : upto; E.sub.push({ t: at(bar, s) + sw(s), m: ch.r, len: sec(Math.min(3, nx - s) - .2), v: 1 }); }
+    });
+    P.s.filter(inR).forEach(s => { E.clap.push({ t: at(bar, s), v: .85 }); E.snare.push({ t: at(bar, s), v: .5 }); });
+    P.r.filter(inR).forEach(s => E.rim.push({ t: at(bar, s) + sw(s), v: .45 }));
+    HATS.filter(inR).forEach(s => E.hat.push({ t: at(bar, s) + sw(s), v: (s === 2 || s === 10) ? .9 : .38 }));
+    OH.filter(inR).forEach(s => E.ohat.push({ t: at(bar, s), v: .42 }));
+  };
+  const pen = (bar, s, m, v = .5, long = false) => E.pen.push({ t: at(bar, s) + sw(s), m, v, long });
+  const arp = (bar, notes, v, from = 0, to = 16, rate = 1) => { let j = 0; for (let s = from; s < to - 1e-6; s += rate) pen(bar, s, notes[j++ % notes.length], v * (Math.floor(s) % 4 === 0 ? 1 : .7)); };
+  const organ = (bar, steps, ch = CH[bar]) => steps.forEach(s => E.organ.push({ t: at(bar, s), notes: CHD[ch].v, v: .8 }));
+  const saw = (bar, steps, ch = CH[bar], len = 2.5) => steps.forEach(s => E.saw.push({ t: at(bar, s), notes: CHD[ch].v, len: sec(len), mode: 'scoop' }));
+  const vox = (bar, s, m, len, vw, v = .8) => E.vox.push({ t: at(bar, s), m, len: sec(len), vw, v });
+  const reese = (bar, ch, len = 16) => E.reese.push({ t: at(bar), m: CHD[ch].r, len: sec(len) });
+
+  // bar 1 · the sheet draws itself, a single room appears
+  E.pad.push({ t0: 0, t1: at(1), notes: CHD.F.v, v: .8, lp: [500, 900] });
+  E.impact.push({ t: 0, v: .3 });
+  [0, 4, 8, 12].forEach((s, i) => pen(0, s, [77, 81, 84, 88][i], .55, true));
+  arp(0, ARP.F, .16, 2, 16, 2);
+  vox(0, 12, 72, 3, 0, .45);
+  // bar 2 · scaled up ×10
+  E.pad.push({ t0: at(1), t1: at(2), notes: CHD.Am.v, v: .9, lp: [900, 3000] });
+  E.whoosh.push({ t: at(1), v: .7 });
+  for (let s = 0; s < 16; s++) E.hat.push({ t: at(1, s) + sw(s), v: .12 + .45 * s / 15 });
+  arp(1, ARP.Am, .2, 0, 16, 2);
+  vox(1, 2, 76, 3, 1, .5);
+  [8, 10, 12, 13, 14, 15].forEach((s, i) => E.snare.push({ t: at(1, s), v: .25 + i * .1 }));
+  E.riser.push({ t0: at(1, 8), t1: at(2) }); E.rcrash.push({ t0: at(1, 8), t1: at(2) });
+  // bar 3 · ten rooms, numbered on the pen ticks
+  groove(2, A); organ(2, [2, 10]);
+  [72, 74, 77, 79, 81, 84, 86, 89, 91, 93].forEach((m, i) => pen(2, 3 + i, m, .42));
+  // bar 4 · every week
+  groove(3, B); organ(3, [2, 10]);
+  [69, 72, 76, 79, 81, 84, 88].forEach((m, i) => pen(3, i * 2, m, .42));
+  vox(3, 14, 69, 2, 0, .6);
+  // bar 5 · the five-hour limit?
+  groove(4, A); organ(4, [2, 10]);
+  [8, 9, 10, 11, 12].forEach((s, i) => pen(4, s, [77, 81, 82, 84, 86][i], .45));
+  vox(4, 13, 74, 3, 1, .55);
+  // bar 6 · NONE (stamp) + the build, an Enter key, one 16th of silence
+  E.impact.push({ t: T.stamp, v: .75 }); E.rim.push({ t: T.stamp, v: .9 }); E.snare.push({ t: T.stamp, v: .7 }); E.crash.push({ t: T.stamp, v: .4 });
+  groove(5, B, { upto: 8, ch: 'Csus' }); organ(5, [0, 2], 'Csus');
+  [8, 9, 10, 11, 12, 13].forEach((s, i) => E.clap.push({ t: at(5, s), v: .3 + i * .12 }));
+  E.saw.push({ t: at(5, 8), notes: CHD.C.v, len: sec(6), mode: 'swell' });
+  [72, 74, 76, 77].forEach((m, i) => vox(5, 10 + i, m, .8, 1, .7));
+  E.riser.push({ t0: at(5, 6), t1: at(5, 14) }); E.rcrash.push({ t0: at(5, 8), t1: at(5, 14) });
+  E.key.push({ t: at(5, 14), v: 1 }); E.thunk.push({ t: at(5, 14), v: 1 });
+  // bar 7 · DROP: the plan stands up (supersaw bends up an octave over one beat, sub glides down)
+  E.crash.push({ t: T.drop, v: 1 }); E.impact.push({ t: T.drop, v: 1 });
+  E.saw.push({ t: T.drop, notes: EXT, len: sec(8), mode: 'rise' });
+  E.sub.push({ t: T.drop, m: 29, len: sec(5), v: 1, glide: 1 });
+  groove(6, A, { sub: false }); reese(6, 'F'); saw(6, [10, 13]);
+  vox(6, 6, 72, 2, 0); vox(6, 9, 69, 1.5, 0); vox(6, 11, 72, 3, 1);
+  arp(6, ARP.F, .14, 0, 16, 2);
+  // bar 8 · orbit, then everything but the vocal cuts out
+  groove(7, B, { upto: 14 }); reese(7, 'Am', 14); saw(7, [0, 3, 10]);
+  vox(7, 6, 79, 3, 1); vox(7, 14, 77, 6, 0, .9);
+  E.whoosh.push({ t: T.lid, v: .8 });
+  // bar 9 · the lid slams; the main bus plays from inside a closed laptop
+  E.impact.push({ t: T.lid, v: .9 }); E.crash.push({ t: T.lid, v: .7 });
+  groove(8, A); reese(8, 'Bb'); saw(8, [0, 3, 10]);
+  pen(8, 8, 77, .75, true); vox(8, 10, 70, 3, 0, .8);
+  // bar 10 · the lid opens again: Max 20x → Ultra
+  E.crash.push({ t: T.rename, v: .9 });
+  groove(9, B); reese(9, 'C'); saw(9, [0, 3, 10], 'C');
+  vox(9, 3, 72, 2, 0); E.zip.push({ t: at(9, 4), v: .8 });
+  [84, 86, 88, 91, 96].forEach((m, i) => pen(9, 6 + i, m, .45));
+  E.whoosh.push({ t: T.usage, v: .6 });
+  // bar 11 · lighter: how to tell you're verified
+  E.pad.push({ t0: at(10), t1: at(11), notes: CHD.F.v, v: .5, lp: [1600, 2400] });
+  groove(10, A, { kv: .9 }); organ(10, [2, 10]);
+  arp(10, [65, 69, 72, 76, 79, 76, 72, 69], .2, 0, 16, 1);
+  E.key.push({ t: at(10, 8), v: .8 }); E.whoosh.push({ t: at(10, 12), v: .35 });
+  // bar 12 · recap, one word per beat
+  E.pad.push({ t0: at(11), t1: at(12), notes: CHD.Am.v, v: .5, lp: [2400, 3600] });
+  groove(11, B, { upto: 12 }); organ(11, [2, 10]);
+  vox(11, 2, 72, 2, 0, .7);
+  [0, 4, 8].forEach((s, i) => pen(11, s, [84, 86, 88][i], .5));
+  [12, 13, 14, 15].forEach((s, i) => E.clap.push({ t: at(11, s), v: .4 + i * .15 }));
+  E.riser.push({ t0: at(11, 8), t1: at(12) }); E.rcrash.push({ t0: at(11, 10), t1: at(12) });
+  // bar 13 · DROP 2
+  E.crash.push({ t: T.drop2, v: 1 }); E.impact.push({ t: T.drop2, v: .9 });
+  groove(12, A); reese(12, 'Bb'); saw(12, [0, 3, 10]);
+  vox(12, 6, 79, 3, 1); [82, 84, 86, 89].forEach((m, i) => pen(12, 8 + i, m, .45));
+  // bar 14 · Dm9 → C/E, snare roll, glitch arp, silence
+  groove(13, B, { upto: 8, ch: 'Dm' }); saw(13, [0, 3], 'Dm'); reese(13, 'Dm', 8);
+  E.kick.push({ t: at(13, 8), v: .9 }); E.sub.push({ t: at(13, 8), m: 40, len: sec(6), v: .8 });
+  for (let s = 8; s < 15; s++) E.snare.push({ t: at(13, s), v: .3 + (s - 8) * .1 });
+  for (let s = 8; s < 15 - 1e-6; s += .5) pen(13, s, [72, 76, 79, 84][Math.round((s - 8) * 2) % 4], .22 + (s - 8) * .04);
+  E.riser.push({ t0: at(13, 2), t1: at(13, 15) }); E.rcrash.push({ t0: at(13, 8), t1: at(13, 15) });
+  // bar 15 · FINAL HIT, a compass scrape, twelve pen ticks draft the asterisk
+  E.crash.push({ t: T.star, v: 1 }); E.impact.push({ t: T.star, v: 1 }); E.kick.push({ t: T.star, v: 1 });
+  E.saw.push({ t: T.star, notes: CHD.F.v, len: sec(8), mode: 'fin' });
+  E.sub.push({ t: T.star, m: 29, len: 2, v: 1 });
+  E.scrape.push({ t: T.star, v: .8 });
+  [77, 79, 81, 84, 86, 84, 81, 79, 77, 81, 84, 89].forEach((m, i) => pen(14, 4 + i, m, .55, true));
+  // bar 16 · resolve, and one dry pen tap for the signature
+  E.pad.push({ t0: at(15), t1: DUR, notes: CHD.F.v, v: 1, lp: [1200, 2600] });
+  vox(15, 0, 77, 12, 1, .7);
+  E.tap.push({ t: at(15, 8), v: .9 });
+  for (const k in E) E[k].sort((a, b) => (a.t ?? a.t0) - (b.t ?? b.t0));
+  return E;
+}
+const SONG = buildScore();
+function last(arr, t) { let lo = 0, hi = arr.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+function env(arr, t, d) { const i = last(arr, t); return i < 0 ? 0 : Math.exp(-(t - arr[i]) / d); }
+
+/* ════════════════════════════════════════════════════════════
+   2. SYNTH — cached one-shots, JS-mixed stems, parallel sub-mixes
+   ════════════════════════════════════════════════════════════ */
+function shaper(k) { const n = 2048, c = new Float32Array(n), d = Math.tanh(k); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / d; } return c; }
+function vNoise(ac, nb, t, len, v, type, f, q, dest, att = .001) {
+  const s = ac.createBufferSource(); s.buffer = nb; s.loop = true;
+  const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  s.connect(fl).connect(g).connect(dest); s.start(t, Math.random() * .9); s.stop(t + len + .02);
+}
+function vOsc(ac, t, type, f0, f1, glide, v, decay, dest) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+  o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + glide);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0008, t + decay);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + decay + .02);
+}
+const VOICE = {
+  kick(ac, nb, d) { vOsc(ac, 0, 'sine', 150, 44, .09, 1, .42, d); vOsc(ac, 0, 'triangle', 300, 80, .02, .3, .045, d); vNoise(ac, nb, 0, .01, .35, 'highpass', 3500, .7, d); },
+  snare(ac, nb, d) { vNoise(ac, nb, 0, .18, .8, 'bandpass', 2300, .6, d); vNoise(ac, nb, 0, .08, .4, 'highpass', 7000, .7, d); vOsc(ac, 0, 'triangle', 250, 180, .05, .5, .1, d); },
+  clap(ac, nb, d) { [[0, .7], [.01, .6], [.021, 1]].forEach(([o, v]) => vNoise(ac, nb, o, .03, v, 'bandpass', 1600, 1.1, d)); vNoise(ac, nb, .021, .24, .5, 'bandpass', 1400, .9, d); vNoise(ac, nb, 0, .07, .25, 'highpass', 5500, .7, d); },
+  rim(ac, nb, d) { vOsc(ac, 0, 'triangle', 1800, 1800, 0, .55, .028, d); vNoise(ac, nb, 0, .04, .5, 'bandpass', 3400, 2.2, d); },
+  hat(ac, nb, d) { vNoise(ac, nb, 0, .035, .7, 'highpass', 8600, .9, d); vNoise(ac, nb, 0, .022, .3, 'bandpass', 11500, 1, d); },
+  ohat: (ac, nb, d) => vNoise(ac, nb, 0, .26, .5, 'highpass', 7400, .8, d),
+  crash(ac, nb, d) { vNoise(ac, nb, 0, 1.8, .5, 'highpass', 5000, .6, d); vNoise(ac, nb, 0, 1, .22, 'bandpass', 8800, 1.4, d); },
+  whoosh(ac, nb, d) {
+    const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(300, 0); bp.frequency.exponentialRampToValueAtTime(6500, .4);
+    const g = ac.createGain(); g.gain.setValueAtTime(.001, 0); g.gain.exponentialRampToValueAtTime(1, .38); g.gain.linearRampToValueAtTime(0, .42);
+    s.connect(bp).connect(g).connect(d); s.start(0); s.stop(.43);
+  },
+  impact(ac, nb, d) { vOsc(ac, 0, 'sine', 90, 45, .5, 1, 1.8, d); vNoise(ac, nb, 0, 1.5, .28, 'lowpass', 6500, .5, d); vNoise(ac, nb, 0, .45, .5, 'lowpass', 280, .8, d); },
+  key(ac, nb, d) { vOsc(ac, 0, 'triangle', 2600, 2400, .01, .3, .022, d); vNoise(ac, nb, 0, .018, .55, 'highpass', 5200, .8, d); vNoise(ac, nb, .012, .02, .25, 'bandpass', 1800, 2, d); },
+  thunk(ac, nb, d) { vOsc(ac, 0, 'sine', 180, 55, .1, 1, .22, d); vNoise(ac, nb, 0, .07, .5, 'lowpass', 900, .8, d); },
+  zip(ac, nb, d) {
+    const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
+    bp.frequency.setValueAtTime(7500, 0); bp.frequency.exponentialRampToValueAtTime(450, .13);
+    const g = ac.createGain(); g.gain.setValueAtTime(.9, 0); g.gain.exponentialRampToValueAtTime(.001, .15);
+    s.connect(bp).connect(g).connect(d); s.start(0); s.stop(.16);
+    vNoise(ac, nb, .14, .03, .6, 'highpass', 3000, .7, d); vNoise(ac, nb, .19, .03, .5, 'highpass', 4500, .7, d);
+  },
+  scrape(ac, nb, d) {
+    const s = ac.createBufferSource(); s.buffer = nb; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 3;
+    bp.frequency.setValueAtTime(2000, 0); bp.frequency.exponentialRampToValueAtTime(6000, .42);
+    const g = ac.createGain(); g.gain.setValueAtTime(.001, 0); g.gain.exponentialRampToValueAtTime(.6, .08); g.gain.setValueAtTime(.6, .32); g.gain.exponentialRampToValueAtTime(.001, .46);
+    const tr = ac.createOscillator(), tg = ac.createGain(); tr.frequency.value = 38; tg.gain.value = .25; tr.connect(tg).connect(g.gain);
+    s.connect(bp).connect(g).connect(d); s.start(0); s.stop(.47); tr.start(0); tr.stop(.47);
+  },
+  pen(ac, nb, d, m, long) {              // FM "pen tick": bright attack, short glassy body
+    const f = hzm(m), car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), g = ac.createGain(), hp = ac.createBiquadFilter();
+    car.frequency.value = f; mod.frequency.value = f * 3.5; hp.type = 'highpass'; hp.frequency.value = 900;
+    mg.gain.setValueAtTime(f * 4, 0); mg.gain.exponentialRampToValueAtTime(f * .01, .08);
+    mod.connect(mg).connect(car.frequency);
+    const L = long ? .75 : .16;
+    g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(.6, .002); g.gain.exponentialRampToValueAtTime(.001, L);
+    car.connect(g).connect(hp).connect(d); car.start(0); mod.start(0); car.stop(L + .02); mod.stop(L + .02);
+    vNoise(ac, nb, 0, .008, .25, 'highpass', 7000, .7, d);
+  },
+  organ(ac, nb, d, notes) {             // FM organ stab, ratio 1:2
+    const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3600;
+    g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .004); g.gain.exponentialRampToValueAtTime(.001, .3);
+    for (const m of notes) {
+      const f = hzm(m), car = ac.createOscillator(), mod = ac.createOscillator(), mg = ac.createGain(), ng = ac.createGain(); ng.gain.value = .17;
+      car.frequency.value = f; mod.frequency.value = f * 2; mg.gain.setValueAtTime(f * 1.2, 0); mg.gain.exponentialRampToValueAtTime(f * .08, .09);
+      mod.connect(mg).connect(car.frequency); car.connect(ng).connect(g); car.start(0); mod.start(0); car.stop(.32); mod.stop(.32);
+    }
+    g.connect(lp).connect(d);
+  },
+  chop(ac, nb, d, m, len, vw) {         // formant-filtered saw = a synthetic "vocal" chop ("ah" / "oh")
+    const f = hzm(m), F = vw ? [[520, .9], [880, .55], [2750, .25]] : [[780, 1], [1180, .55], [2900, .3]], L = Math.max(.08, len);
+    const o = ac.createOscillator(), o2 = ac.createOscillator(); o.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 7;
+    for (const x of [o, o2]) { x.frequency.setValueAtTime(f * Math.pow(2, -1.5 / 12), 0); x.frequency.exponentialRampToValueAtTime(f, .05); }
+    const vib = ac.createOscillator(), vg = ac.createGain(); vib.frequency.value = 5.5;
+    vg.gain.setValueAtTime(0, 0); vg.gain.linearRampToValueAtTime(f * .012, Math.max(.06, L * .8)); vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    const pre = ac.createGain(); pre.gain.value = .5; o.connect(pre); o2.connect(pre);
+    const g = ac.createGain(); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .012); g.gain.setValueAtTime(1, L - .02); g.gain.exponentialRampToValueAtTime(.001, L + .09);
+    for (const [ff, a] of F) { const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = 7; const ga = ac.createGain(); ga.gain.value = a * 3; pre.connect(bp).connect(ga).connect(g); }
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
+    g.connect(lp).connect(d);
+    [o, o2, vib].forEach(x => { x.start(0); x.stop(L + .1); });
+  },
+  saw(ac, nb, d, notes, len, mode) {    // 5-voice supersaw chord; modes: scoop · swell · rise (octave bend) · fin
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+    const g = ac.createGain(), fin = mode === 'fin', tail = fin ? 1.3 : .12;
+    if (mode === 'swell') { lp.frequency.setValueAtTime(800, 0); lp.frequency.exponentialRampToValueAtTime(5000, len); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(.8, len * .95); g.gain.linearRampToValueAtTime(0, len + .03); }
+    else if (mode === 'rise') {
+      lp.frequency.setValueAtTime(800, 0); lp.frequency.exponentialRampToValueAtTime(6000, BEAT); lp.frequency.setValueAtTime(6000, BEAT * 1.5); lp.frequency.exponentialRampToValueAtTime(2200, BEAT * 2 + .1);
+      g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .01); g.gain.setValueAtTime(.95, BEAT * 2); g.gain.linearRampToValueAtTime(.001, BEAT * 2 + .15);
+    } else if (fin) { lp.frequency.setValueAtTime(8000, 0); lp.frequency.exponentialRampToValueAtTime(900, len + 1); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .006); g.gain.setValueAtTime(.85, len); g.gain.exponentialRampToValueAtTime(.001, len + tail); }
+    else { lp.frequency.setValueAtTime(6000, 0); lp.frequency.exponentialRampToValueAtTime(2400, len + .1); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .006); g.gain.setValueAtTime(.9, Math.max(.01, len - .03)); g.gain.exponentialRampToValueAtTime(.001, len + tail); }
+    const all = [...notes, notes[0] - 12];
+    all.forEach((m, j) => {
+      for (const det of [-18, -9, 0, 9, 18]) {
+        const x = ac.createOscillator(); x.type = 'sawtooth'; x.frequency.value = hzm(m);
+        if (mode === 'rise') { const n = 48, cv = new Float32Array(n); for (let i = 0; i < n; i++) cv[i] = det - 1200 * Math.pow(1 - i / (n - 1), 2.2); x.detune.setValueCurveAtTime(cv, 0, BEAT); }
+        else if (mode === 'scoop' || fin) { x.detune.setValueAtTime(det - 200, 0); x.detune.linearRampToValueAtTime(det, .06); }
+        else x.detune.value = det;
+        const xg = ac.createGain(); xg.gain.value = j === all.length - 1 ? .09 : .065;
+        x.connect(xg).connect(lp); x.start(0); x.stop(len + tail + .02);
+      }
+    });
+    lp.connect(g).connect(d);
+  },
+  sub(ac, nb, d, m, len, glide) {       // sine sub (the drop glides down an octave)
+    const f = hzm(m), o = ac.createOscillator(), g = ac.createGain(), ws = ac.createWaveShaper(); ws.curve = shaper(1.6);
+    if (glide) { o.frequency.setValueAtTime(f * 2, 0); o.frequency.exponentialRampToValueAtTime(f, .5); }
+    else { o.frequency.setValueAtTime(f * 1.3, 0); o.frequency.exponentialRampToValueAtTime(f, .025); }
+    g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, .005); g.gain.setValueAtTime(1, Math.max(.01, len - .03)); g.gain.exponentialRampToValueAtTime(.001, len + .06);
+    o.connect(g).connect(ws).connect(d); o.start(0); o.stop(len + .08);
+  },
+  reese(ac, nb, d, m, len) {             // two detuned saws an octave up, a wobbling lowpass on the 8ths
+    const f = hzm(m + 12), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.value = 750;
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 1 / (2 * STEP); lg.gain.value = 420; lfo.connect(lg).connect(lp.frequency);
+    const g = ac.createGain(); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(.5, .01); g.gain.setValueAtTime(.5, Math.max(.02, len - .04)); g.gain.exponentialRampToValueAtTime(.001, len + .06);
+    for (const det of [-12, 12]) { const s = ac.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.detune.value = det; s.connect(lp); s.start(0); s.stop(len + .08); }
+    const sq = ac.createOscillator(), sg = ac.createGain(); sq.type = 'square'; sq.frequency.value = f / 2; sg.gain.value = .3; sq.connect(sg).connect(lp); sq.start(0); sq.stop(len + .08);
+    lp.connect(g).connect(d); lfo.start(0); lfo.stop(len + .08);
+  },
+};
+const kVox = e => `vox:${e.m}:${e.len}:${e.vw}`, kSaw = e => `saw:${e.notes.join(',')}:${e.len}:${e.mode}`, kSub = e => `sub:${e.m}:${e.len}:${e.glide ? 1 : 0}`;
+const kOrg = e => `org:${e.notes.join(',')}`, kPen = e => `pen:${e.m}:${e.long ? 1 : 0}`, kRee = e => `ree:${e.m}:${e.len}`;
+async function oneShot(OAC, len, fn) {
+  const ac = new OAC(1, Math.ceil(len * SR), SR);
+  const nb = ac.createBuffer(1, SR, SR); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  fn(ac, nb, ac.destination);
+  return (await ac.startRendering()).getChannelData(0);
+}
+function mixIn(dst, smp, t, v) { const o = Math.round(t * SR), n = Math.min(smp.length, dst.length - o); for (let i = Math.max(0, -o); i < n; i++) dst[o + i] += smp[i] * v; }
+function makeIR(ac, secs, fc = 3600) {
+  const sr = ac.sampleRate, ir = ac.createBuffer(2, Math.floor(sr * secs), sr), k = 1 - Math.exp(-TAU * fc / sr);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < d.length; i++) { lp += ((Math.random() * 2 - 1) - lp) * k; d[i] = lp * Math.pow(1 - i / d.length, 2.6); } }
+  return ir;
+}
+// A sub-mix in its own OfflineAudioContext (Chrome renders each on its own thread → they run in parallel).
+// Output channels: 0 = ducked bus, 1 = master, 2/3 = reverb L/R.
+async function subMix(OAC, sr, len, build, onProg) {
+  const ac = new OAC(4, Math.ceil(len * sr), sr);
+  try { ac.destination.channelInterpretation = 'discrete'; } catch (e) {}
+  const merge = ac.createChannelMerger(4); merge.connect(ac.destination);
+  const bus = i => { const g = ac.createGain(); g.connect(merge, 0, i); return g; };
+  const revIn = ac.createGain(); revIn.channelCount = 1; revIn.channelCountMode = 'explicit';
+  const rev = ac.createConvolver(); rev.buffer = makeIR(ac, 2.8);
+  const split = ac.createChannelSplitter(2); revIn.connect(rev).connect(split); split.connect(merge, 0, 2); split.connect(merge, 1, 3);
+  const noise = ac.createBuffer(1, sr * 2, sr); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const send = (node, amt) => { const g = ac.createGain(); g.gain.value = amt; node.connect(g).connect(revIn); };
+  build({ ac, duck: bus(0), master: bus(1), revIn, send, noise });
+  if (onProg) for (let s = 2; s < len; s += 2) ac.suspend(s).then(() => { onProg(s / len); ac.resume(); }).catch(() => {});
+  return ac.startRendering();
+}
+async function renderAudio(E, onProg) {
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const LEN = Math.ceil(DUR * SR), LO = 22050;
+  // 1) sample kit
+  const kit = {}, jobs = [], J = (k, len, fn) => { if (!jobs.some(j => j[0] === k)) jobs.push([k, len, fn]); };
+  J('kick', .46, VOICE.kick); J('snare', .22, VOICE.snare); J('clap', .3, VOICE.clap); J('rim', .05, VOICE.rim); J('hat', .045, VOICE.hat); J('ohat', .28, VOICE.ohat);
+  J('crash', 1.9, VOICE.crash); J('whoosh', .44, VOICE.whoosh); J('impact', 1.9, VOICE.impact); J('key', .05, VOICE.key); J('thunk', .25, VOICE.thunk); J('zip', .24, VOICE.zip); J('scrape', .5, VOICE.scrape);
+  for (const e of E.pen) J(kPen(e), e.long ? .8 : .2, (ac, nb, d) => VOICE.pen(ac, nb, d, e.m, e.long));
+  for (const e of E.organ) J(kOrg(e), .34, (ac, nb, d) => VOICE.organ(ac, nb, d, e.notes));
+  for (const e of E.vox) J(kVox(e), e.len + .2, (ac, nb, d) => VOICE.chop(ac, nb, d, e.m, e.len, e.vw));
+  for (const e of E.saw) J(kSaw(e), e.len + (e.mode === 'fin' ? 1.4 : .2), (ac, nb, d) => VOICE.saw(ac, nb, d, e.notes, e.len, e.mode));
+  for (const e of E.sub) J(kSub(e), e.len + .1, (ac, nb, d) => VOICE.sub(ac, nb, d, e.m, e.len, e.glide));
+  for (const e of E.reese) J(kRee(e), e.len + .1, (ac, nb, d) => VOICE.reese(ac, nb, d, e.m, e.len));
+  for (let i = 0; i < jobs.length; i += 8) { await Promise.all(jobs.slice(i, i + 8).map(async ([k, len, fn]) => { kit[k] = await oneShot(OAC, len, fn); })); onProg && onProg(.15 * Math.min(1, (i + 8) / jobs.length)); }
+  // 2) stems, mixed in JS. MAIN = drums, bass, chords (goes through the "laptop lid" filter); AIR = hats, pen, vocal, fx
+  const mono = () => new Float32Array(LEN);
+  const st = { drums: mono(), hatL: mono(), hatR: mono(), sub: mono(), reese: mono(), saw: mono(), sawR: mono(), organ: mono(), pen: mono(), vox: mono(), fx: mono(), tap: mono(), send: mono(), dIn: mono(), dL: mono(), dR: mono() };
+  E.kick.forEach(e => mixIn(st.drums, kit.kick, e.t, e.v));
+  E.clap.forEach(e => mixIn(st.drums, kit.clap, e.t, e.v * .75));
+  E.snare.forEach(e => mixIn(st.drums, kit.snare, e.t, e.v * .6));
+  E.rim.forEach(e => mixIn(st.drums, kit.rim, e.t, e.v * .6));
+  E.crash.forEach(e => mixIn(st.drums, kit.crash, e.t, e.v * .5));
+  E.impact.forEach(e => mixIn(st.drums, kit.impact, e.t, e.v * .85));
+  E.thunk.forEach(e => mixIn(st.drums, kit.thunk, e.t, e.v * .8));
+  E.hat.forEach((e, i) => { mixIn(st.hatL, kit.hat, e.t, e.v * (i % 2 ? .55 : .9)); mixIn(st.hatR, kit.hat, e.t, e.v * (i % 2 ? .9 : .55)); });
+  E.ohat.forEach(e => { mixIn(st.hatL, kit.ohat, e.t, e.v * .6); mixIn(st.hatR, kit.ohat, e.t, e.v * .6); });
+  E.whoosh.forEach(e => mixIn(st.fx, kit.whoosh, e.t - .4, e.v * .5));
+  E.zip.forEach(e => mixIn(st.fx, kit.zip, e.t, e.v * .6));
+  E.scrape.forEach(e => mixIn(st.fx, kit.scrape, e.t, e.v * .6));
+  E.key.forEach(e => mixIn(st.fx, kit.key, e.t, e.v * .8));
+  E.tap.forEach(e => mixIn(st.tap, kit.rim, e.t, e.v));
+  E.pen.forEach(e => mixIn(st.pen, kit[kPen(e)], e.t, e.v));
+  E.organ.forEach(e => mixIn(st.organ, kit[kOrg(e)], e.t, e.v));
+  E.vox.forEach(e => mixIn(st.vox, kit[kVox(e)], e.t, e.v));
+  E.saw.forEach(e => mixIn(st.saw, kit[kSaw(e)], e.t, e.mode === 'fin' ? 1.1 : e.mode === 'swell' ? .8 : 1));
+  E.sub.forEach(e => mixIn(st.sub, kit[kSub(e)], e.t, e.v));
+  E.reese.forEach(e => mixIn(st.reese, kit[kRee(e)], e.t, 1));
+  // sidechain pump from every real kick: chords and reese breathe
+  { const pump = new Float32Array(LEN).fill(1), n = Math.round(.2 * SR);
+    for (const e of E.kick) { if (e.v < .5) continue; const i0 = Math.round(e.t * SR); for (let i = 0; i < n && i0 + i < LEN; i++) { const x = 1 - i / n, g = 1 - .75 * x * x; if (g < pump[i0 + i]) pump[i0 + i] = g; } }
+    for (let i = 0; i < LEN; i++) { const p = pump[i]; st.saw[i] *= p; st.organ[i] *= 1 - .5 * (1 - p); st.reese[i] *= 1 - .7 * (1 - p); } }
+  { const D = Math.round(.013 * SR); for (let i = D; i < LEN; i++) st.sawR[i] = st.saw[i - D]; }   // Haas widening
+  // 3/16 ping-pong on the pen and the vocal
+  for (let i = 0; i < LEN; i++) st.dIn[i] = st.pen[i] * .5 + st.vox[i] * .3;
+  { const D = Math.round(3 * STEP * SR), k = .35; let lL = 0, lR = 0;
+    for (let i = D; i < LEN; i++) { lL += (st.dIn[i - D] * .5 + st.dR[i - D] * .4 - lL) * k; st.dL[i] = lL; lR += (st.dL[i - D] * .9 - lR) * k; st.dR[i] = lR; } }
+  for (let i = 0; i < LEN; i++) st.send[i] = st.drums[i] * .06 + st.pen[i] * .45 + st.vox[i] * .3 + st.saw[i] * .08 + st.organ[i] * .2 + st.fx[i] * .25;
+  const stemBuf = (ac, chs, sr = SR) => { const b = ac.createBuffer(chs.length, chs[0].length, sr); chs.forEach((d, i) => b.getChannelData(i).set(d)); return b; };
+
+  // 3) heavy layers in parallel: pads + risers, and the reverb
+  const pPad = subMix(OAC, LO, DUR, ({ ac, duck, master, revIn, send, noise }) => {
+    for (const e of E.pad) {
+      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = .7; lp.frequency.setValueAtTime(e.lp[0], e.t0); lp.frequency.exponentialRampToValueAtTime(e.lp[1], e.t1);
+      const g = ac.createGain(); g.gain.setValueAtTime(0, e.t0); g.gain.linearRampToValueAtTime(.045 * e.v, e.t0 + .3); g.gain.setValueAtTime(.045 * e.v, e.t1 - .05); g.gain.linearRampToValueAtTime(0, e.t1 + .35);
+      for (const m of e.notes) for (const det of [-6, 6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hzm(m); o.detune.value = det; o.connect(lp); o.start(e.t0); o.stop(e.t1 + .4); }
+      lp.connect(g).connect(duck); send(g, .8);
+    }
+    for (const e of E.riser) {
+      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(400, e.t0); bp.frequency.exponentialRampToValueAtTime(8500, e.t1);
+      const g = ac.createGain(); g.gain.setValueAtTime(.001, e.t0); g.gain.exponentialRampToValueAtTime(.3, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
+      s.connect(bp).connect(g).connect(master); s.start(e.t0); s.stop(e.t1 + .02); send(g, .4);
+    }
+    for (const e of E.rcrash) {
+      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+      const g = ac.createGain(); g.gain.setValueAtTime(.001, e.t0); g.gain.exponentialRampToValueAtTime(.34, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
+      s.connect(hp).connect(g).connect(master); s.start(e.t0); s.stop(e.t1 + .02); send(g, .5);
+    }
+    for (const e of E.impact) vNoise(ac, noise, e.t, 1.5, .45 * e.v, 'lowpass', 600, .7, revIn);
+  }, p => onProg && onProg(.15 + .55 * p));
+  const pVerb = subMix(OAC, LO, DUR, ({ ac, revIn }) => { const s = ac.createBufferSource(); s.buffer = stemBuf(ac, [st.send]); s.connect(revIn); s.start(0); });
+  const subs = await Promise.all([pPad, pVerb]);
+
+  // 4) main mix
+  const ac = new OAC(2, LEN, SR);
+  const master = ac.createGain(); master.gain.value = .8;
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -15; comp.knee.value = 8; comp.ratio.value = 3.5; comp.attack.value = .004; comp.release.value = .2;
+  const clip = ac.createWaveShaper(); clip.curve = shaper(1.25); clip.oversample = '2x';
+  const dyn = ac.createGain(); master.connect(comp).connect(clip).connect(dyn).connect(ac.destination);
+  // section dynamics after the clipper: quiet sheet, a silent 16th before each big hit, a lighter middle
+  { const G = dyn.gain, db = x => Math.pow(10, x / 20);
+    G.setValueAtTime(db(-12), 0); G.linearRampToValueAtTime(db(-8), T.groove - .01); G.setValueAtTime(db(-4), T.groove);
+    G.setValueAtTime(db(-4), T.build); G.linearRampToValueAtTime(db(-1), at(5, 15) - .004); G.linearRampToValueAtTime(0, at(5, 15) + .004);
+    G.setValueAtTime(0, T.drop - .003); G.linearRampToValueAtTime(1, T.drop);
+    G.setValueAtTime(1, T.usage - .02); G.linearRampToValueAtTime(db(-3), T.usage + .02);
+    G.setValueAtTime(db(-3), T.drop2 - .02); G.linearRampToValueAtTime(1, T.drop2);
+    G.setValueAtTime(db(-1), at(13, 8)); G.linearRampToValueAtTime(1, at(13, 15) - .004); G.linearRampToValueAtTime(0, at(13, 15) + .004);
+    G.setValueAtTime(0, T.star - .003); G.linearRampToValueAtTime(1, T.star);
+    G.setValueAtTime(1, T.end); G.linearRampToValueAtTime(db(-4), DUR); }
+  // the laptop lid: the MAIN bus is low-passed at 700 Hz for one bar, then rips open in one 16th
+  const lid = ac.createBiquadFilter(); lid.type = 'lowpass'; lid.Q.value = .7; lid.connect(master);
+  lid.frequency.setValueAtTime(20000, 0); lid.frequency.setValueAtTime(20000, T.lid - .003); lid.frequency.linearRampToValueAtTime(700, T.lid);
+  lid.frequency.setValueAtTime(700, T.rename); lid.frequency.exponentialRampToValueAtTime(18000, T.rename + STEP); lid.frequency.setValueAtTime(20000, T.rename + STEP + .002);
+  const main = ac.createGain(); main.connect(lid);
+  const air = ac.createGain(); air.connect(master);
+  const duck = ac.createGain(); duck.connect(main);
+  const wet = ac.createGain(); wet.gain.value = .5; wet.connect(main);
+  const wetM = ac.createChannelMerger(2); wetM.connect(wet);
+  const play = (buf, dest, route) => {
+    const s = ac.createBufferSource(); s.buffer = buf;
+    if (route) { s.channelCount = buf.numberOfChannels; s.channelCountMode = 'explicit'; s.channelInterpretation = 'discrete'; route(s); } else s.connect(dest);
+    s.start(0); return s;
+  };
+  const gain = (v, dest) => { const g = ac.createGain(); g.gain.value = v; g.connect(dest); return g; };
+  const stereo = (L, R, v, dest) => { const m = ac.createChannelMerger(2); m.connect(gain(v, dest)); play(stemBuf(ac, [L, R]), null, s => { const sp = ac.createChannelSplitter(2); s.connect(sp); sp.connect(m, 0, 0); sp.connect(m, 1, 1); }); };
+  play(stemBuf(ac, [st.drums]), gain(.9, main));
+  play(stemBuf(ac, [st.sub]), gain(.62, main)); play(stemBuf(ac, [st.reese]), gain(.3, main));
+  stereo(st.saw, st.sawR, .45, main); play(stemBuf(ac, [st.organ]), gain(.42, main));
+  stereo(st.hatL, st.hatR, .45, air); stereo(st.dL, st.dR, .3, air);
+  play(stemBuf(ac, [st.pen]), gain(.5, air)); play(stemBuf(ac, [st.vox]), gain(.55, air)); play(stemBuf(ac, [st.fx]), gain(.45, air)); play(stemBuf(ac, [st.tap]), gain(.6, air));
+  for (const b of subs) play(b, null, s => { const sp = ac.createChannelSplitter(4); s.connect(sp); sp.connect(duck, 0); sp.connect(air, 1); sp.connect(wetM, 2, 0); sp.connect(wetM, 3, 1); });
+  duck.gain.setValueAtTime(1, 0);
+  for (const e of E.kick) { if (e.v < .5) continue; duck.gain.setValueAtTime(.5, e.t); duck.gain.setTargetAtTime(1, e.t + .02, .09); }
+
+  for (let s = 3; s < DUR; s += 3) ac.suspend(s).then(() => { onProg && onProg(.7 + .3 * s / DUR); ac.resume(); }).catch(() => {});
+  const buf = await ac.startRendering();
+  onProg && onProg(1);
+  let pk = 1e-6;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; } }
+  const g = .97 / pk, fadeN = Math.floor(SR * .5);
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c), n = d.length; for (let i = 0; i < n; i++) d[i] *= g; for (let i = 0; i < fadeN; i++) d[n - 1 - i] *= i / fadeN; }
+  return buf;
+}
+function encodeWav(buf) {
+  const nc = buf.numberOfChannels, len = buf.length, bytes = 44 + len * nc * 2, ab = new ArrayBuffer(bytes), dv = new DataView(ab);
+  let o = 0; const ws = s => { for (const ch of s) dv.setUint8(o++, ch.charCodeAt(0)); };
+  const u32 = v => { dv.setUint32(o, v, true); o += 4; }, u16 = v => { dv.setUint16(o, v, true); o += 2; };
+  ws('RIFF'); u32(bytes - 8); ws('WAVE'); ws('fmt '); u32(16); u16(1); u16(nc); u32(buf.sampleRate); u32(buf.sampleRate * nc * 2); u16(nc * 2); u16(16); ws('data'); u32(len * nc * 2);
+  const ch = []; for (let c = 0; c < nc; c++) ch.push(buf.getChannelData(c));
+  for (let i = 0; i < len; i++) for (let c = 0; c < nc; c++) { const s = Math.max(-1, Math.min(1, ch[c][i])); dv.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); o += 2; }
+  return ab;
+}
+
+/* ════════════════════════════════════════════════════════════
+   3. THE FORMS — 32,768 particles: drawn as a plan, then built
+   ════════════════════════════════════════════════════════════ */
+let REDUCE = !RENDER && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N = 32768;
+const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const hexA = (h, a) => { const [r, g, b] = hex(h); return `rgba(${r * 255 | 0},${g * 255 | 0},${b * 255 | 0},${a})`; };
+const INK = hex(C.ink), GRA = hex(C.graphite), HAT = hex('#C9C0B4'), COBI = hex(C.cobalt), CORAL = hex(C.coral), CORALD = hex(C.coralD), ROSE = hex(C.rose);
+// how each form orders its particles (particle k should land in a similar place in neighbouring forms)
+const SORT = { plan10: 'xz', skyline: 'xz', laptopO: 'none', laptopC: 'none', ring: 'none', asterisk: 'none' };
+
+function buildForm(name, gen) {
+  const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), r = mulberry32(strHash(name));
+  const L = [], LC = [], tags = [];
+  let i = 0;
+  const a = {
+    r, g: () => gauss(r),
+    put(x, y, z, c) { if (i >= N) return; pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; i++; },
+    seg(p, q, c, c2 = c) { L.push(p[0], p[1], p[2], q[0], q[1], q[2]); LC.push(c[0], c[1], c[2], c2[0], c2[1], c2[2]); },
+    tag(p, label, sub = '', kind = 0) { tags.push({ p, label, sub, kind }); },
+  };
+  gen(a);
+  while (i < N) { const j = r() * Math.max(1, i) | 0; a.put(pos[j * 3], pos[j * 3 + 1], pos[j * 3 + 2], [col[j * 3], col[j * 3 + 1], col[j * 3 + 2]]); }
+  const out = { name, tags, L: L.length ? new Float32Array(L) : null, LC: LC.length ? new Float32Array(LC) : null }, mode = SORT[name] || 'xy';
+  if (mode === 'none') return Object.assign(out, { pos, col });
+  const idx = Array.from({ length: N }, (_, k) => k), key = new Float32Array(N);
+  for (let k = 0; k < N; k++) key[k] = pos[k * 3] + (mode === 'xz' ? .003 * pos[k * 3 + 2] : .12 * pos[k * 3 + 1]);
+  idx.sort((p, q) => key[p] - key[q]);
+  const P2 = new Float32Array(N * 3), C2 = new Float32Array(N * 3);
+  idx.forEach((s, d) => { for (let c = 0; c < 3; c++) { P2[d * 3 + c] = pos[s * 3 + c]; C2[d * 3 + c] = col[s * 3 + c]; } });
+  return Object.assign(out, { pos: P2, col: C2 });
+}
+
+// geometry helpers: segments are [x0,y0,z0,x1,y1,z1]
+function S3(segs) {                                  // a length-weighted sampler over a set of segments
+  const cum = new Float64Array(segs.length); let s = 0;
+  segs.forEach((q, k) => { s += Math.hypot(q[3] - q[0], q[4] - q[1], q[5] - q[2]); cum[k] = s; });
+  return u => {
+    const v = u * s; let lo = 0, hi = segs.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < v) lo = m + 1; else hi = m; }
+    const q = segs[lo], c0 = lo ? cum[lo - 1] : 0, k = (v - c0) / Math.max(1e-9, cum[lo] - c0);
+    return [lerp(q[0], q[3], k), lerp(q[1], q[4], k), lerp(q[2], q[5], k)];
+  };
+}
+const rectXZ = (x0, z0, x1, z1, y = 0) => [[x0, y, z0, x1, y, z0], [x1, y, z0, x1, y, z1], [x1, y, z1, x0, y, z1], [x0, y, z1, x0, y, z0]];
+const arcXZ = (cx, cz, R, a0, a1, n, y = 0) => Array.from({ length: n }, (_, k) => { const t0 = a0 + (a1 - a0) * k / n, t1 = a0 + (a1 - a0) * (k + 1) / n; return [cx + R * Math.cos(t0), y, cz + R * Math.sin(t0), cx + R * Math.cos(t1), y, cz + R * Math.sin(t1)]; });
+const arcXY = (cx, cy, R, a0, a1, n, z = 0) => Array.from({ length: n }, (_, k) => { const t0 = a0 + (a1 - a0) * k / n, t1 = a0 + (a1 - a0) * (k + 1) / n; return [cx + R * Math.cos(t0), cy + R * Math.sin(t0), z, cx + R * Math.cos(t1), cy + R * Math.sin(t1), z]; });
+const boxSegs = (x0, y0, z0, x1, y1, z1) => { const P = i => [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0]; return [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].map(([p, q]) => [...P(p), ...P(q)]); };
+const segL = (a, segs, c) => segs.forEach(q => a.seg([q[0], q[1], q[2]], [q[3], q[4], q[5]], c));
+const perim = (x0, z0, w, d, s) => s < w ? [x0 + s, z0] : s < w + d ? [x0 + w, z0 + s - w] : s < 2 * w + d ? [x0 + w - (s - w - d), z0 + d] : [x0, z0 + d - (s - 2 * w - d)];
+const pickW = (u, w, tot) => { let v = u * tot; for (let k = 0; k < w.length; k++) { v -= w[k]; if (v < 0) return k; } return w.length - 1; };
+
+// the ten-room plan (and the same rooms extruded into a skyline)
+const XB = [-8, -4.9, -1.7, 1.6, 4.8, 8], ZB = [[-4.8, -.55], [.55, 4.8]], HT = [6, 8.5, 11, 7.5, 5, 7.5, 10, 14, 9.5, 6.5], SKY_Y = -4.5;
+const ROOMS = [];
+for (let row = 0; row < 2; row++) for (let c = 0; c < 5; c++) {
+  const x0 = XB[c], x1 = XB[c + 1], z0 = ZB[row][0], z1 = ZB[row][1];
+  ROOMS.push({ x0, x1, z0, z1, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, h: HT[row * 5 + c], row, dz: row ? z0 : z1, dx: (x0 + x1) / 2 + .55 });
+}
+function planGen(lift) {
+  return a => {
+    // own RNG and a fixed number of draws per particle → particle k is the same wall/roof in the plan and the skyline
+    const r = mulberry32(4242), Y0 = lift ? SKY_Y : 0;
+    const per = ROOMS.map(q => 2 * ((q.x1 - q.x0) + (q.z1 - q.z0))), perT = per.reduce((s, v) => s + v, 0);
+    const area = ROOMS.map(q => (q.x1 - q.x0) * (q.z1 - q.z0)), areaT = area.reduce((s, v) => s + v, 0);
+    for (let k = 0; k < N; k++) {
+      const u = r(), v1 = r(), v2 = r(), v3 = r(), v4 = r(), v5 = r(), jx = (r() - .5) * .04, jy = (r() - .5) * .04, jz = (r() - .5) * .04;
+      let x, z, ySky = 0, c = INK, cs = INK;           // c = colour on paper (plan), cs = colour in the skyline
+      if (u < .64) {                                   // walls
+        const q = ROOMS[pickW(v1, per, perT)], w = q.x1 - q.x0, d = q.z1 - q.z0;
+        if (v3 < .13) { const cn = v4 * 4 | 0; x = cn & 1 ? q.x1 : q.x0; z = cn & 2 ? q.z1 : q.z0; ySky = v5 * q.h; }   // corners → vertical edges
+        else {
+          [x, z] = perim(q.x0, q.z0, w, d, v2 * 2 * (w + d));
+          if (Math.abs(z - q.dz) < 1e-6 && Math.abs(x - q.dx) < .45) {           // the door: a swing arc in plan, a lit entrance on the facade
+            const sg = q.row ? 1 : -1, th = v4 * PI / 2;
+            if (lift) { x = q.dx + (v4 - .5) * .9; ySky = v5 * 2.4; } else { x = q.dx - .45 + .9 * Math.cos(th); z = q.dz + sg * .9 * Math.sin(th); }
+            c = GRA; cs = CORAL;
+          } else if (v4 < .4) { const nf = Math.max(3, Math.round(q.h / 1.15)); ySky = (Math.floor(v5 * nf) + 1) * q.h / nf; }   // floor slabs
+          else { ySky = v5 * q.h; cs = v4 > .955 ? CORAL : GRA; }                  // facade stipple + a few lit windows
+        }
+      } else if (u < .93) {                            // floor hatch in the plan → the roofs
+        const q = ROOMS[pickW(v1, area, areaT)];
+        x = lerp(q.x0 + .2, q.x1 - .2, v2); z = lerp(q.z0 + .2, q.z1 - .2, v3);
+        if (v4 < .8) { const x2 = Math.round((x + z) / .55) * .55 - z; if (x2 > q.x0 + .2 && x2 < q.x1 - .2) x = x2; }
+        ySky = q.h; c = HAT; cs = v5 < .035 ? CORAL : INK;
+      } else {                                         // the inner footprint line
+        const q = ROOMS[pickW(v1, per, perT)], w = q.x1 - q.x0 - .36, d = q.z1 - q.z0 - .36;
+        [x, z] = perim(q.x0 + .18, q.z0 + .18, w, d, v2 * 2 * (w + d));
+        c = GRA; cs = GRA;
+      }
+      a.put(x + jx, lift ? Y0 + ySky + jy : jy, z + jz, lift ? cs : c);
+    }
+    if (!lift) { ROOMS.forEach(q => segL(a, rectXZ(q.x0, q.z0, q.x1, q.z1), INK)); ROOMS.forEach((q, i) => a.tag([q.cx, 0, q.cz], String(i + 1).padStart(2, '0'), '', 2)); }
+    else {
+      ROOMS.forEach(q => { segL(a, rectXZ(q.x0, q.z0, q.x1, q.z1, Y0 + q.h), INK); [[q.x0, q.z0], [q.x1, q.z0], [q.x0, q.z1], [q.x1, q.z1]].forEach(([x, z]) => a.seg([x, Y0, z], [x, Y0 + q.h, z], INK)); });
+      const q = ROOMS[7]; a.tag([q.cx, Y0 + q.h, q.cz], 'ULTRA', '10× Pro usage · weekly');
+    }
+  };
+}
+// the laptop: open and closed share one RNG, so every particle rides the lid
+function laptopGen(ang) {
+  return a => {
+    const r = mulberry32(5150), Yb = -2.6, TH = .32, HW = 4.6, HD = 3.15, LD = 6.3, LT = .2;
+    const Hy = Yb + TH, Hz = -HD, V = [Math.sin(ang), Math.cos(ang)], Nn = [-Math.cos(ang), Math.sin(ang)];
+    const lid = (x, v, w) => [x, Hy + V[0] * v - Nn[0] * w, Hz + V[1] * v - Nn[1] * w];
+    const deck = S3(boxSegs(-HW, Yb, -HD, HW, Hy, HD)), pad = S3(rectXZ(-1.5, .7, 1.5, 2.65, Hy + .02));
+    const frameL = [[-HW, 0, HW, 0], [HW, 0, HW, LD], [HW, LD, -HW, LD], [-HW, LD, -HW, 0]], bez = [[-4.15, .4, 4.15, .4], [4.15, .4, 4.15, 5.9], [4.15, 5.9, -4.15, 5.9], [-4.15, 5.9, -4.15, .4]];
+    const fr = S3(frameL.map(([x0, v0, x1, v1]) => [x0, v0, 0, x1, v1, 0])), bz = S3(bez.map(([x0, v0, x1, v1]) => [x0, v0, 0, x1, v1, 0]));
+    const cols = 13, rows = 5, kw = 7.6 / cols, kd = 2.9 / rows;
+    for (let k = 0; k < N; k++) {
+      const u = r(), v1 = r(), v2 = r(), v3 = r(), v4 = r();
+      if (u < .22) {                                   // keyboard: a 13×5 grid of key outlines
+        const i = v1 * cols | 0, j = v2 * rows | 0, w = kw - .12, d = kd - .12, [x, z] = perim(-3.8 + i * kw + .06, -2.75 + j * kd + .06, w, d, v3 * 2 * (w + d));
+        a.put(x, Hy + .03, z, v4 < .08 ? CORAL : INK);
+      } else if (u < .27) { const p = pad(v1); a.put(p[0], p[1], p[2], INK); }
+      else if (u < .4) { const p = deck(v1); a.put(p[0] + (v2 - .5) * .03, p[1], p[2], INK); }
+      else if (u < .52) { const p = fr(v1); a.put(...lid(p[0], p[1], v2 < .5 ? 0 : LT), INK); }
+      else if (u < .57) { const p = bz(v1); a.put(...lid(p[0], p[1], .01), GRA); }
+      else if (u < .94) {                              // the screen: a terminal, line by line
+        const row = v1 * 11 | 0, vv = 5.45 - row * .46, len = row === 0 ? 2.4 : 1.4 + 6.2 * rnd(row * 3.1 + 2), x = -3.75 + v2 * len, cx = Math.floor(x / .17) * .17;
+        const c = row === 0 || (row === 10 && x < -3.2) ? CORAL : rnd(cx * 7.3 + row) < .2 ? GRA : INK;
+        a.put(...lid(cx + v3 * .12, vv + (v4 - .5) * .2, .02), c);
+      } else {                                         // a small asterisk in the screen corner
+        const ray = v1 * 12 | 0, an = (ray * 30 + 15) * PI / 180, s = .12 + v2 * (ray % 2 ? .42 : .52);
+        a.put(...lid(3.3 + Math.cos(an) * s, 5.0 + Math.sin(an) * s, .02), CORAL);
+      }
+    }
+    segL(a, boxSegs(-HW, Yb, -HD, HW, Hy, HD), INK);
+    for (const [x0, v0, x1, v1] of frameL) { a.seg(lid(x0, v0, 0), lid(x1, v1, 0), INK); a.seg(lid(x0, v0, LT), lid(x1, v1, LT), INK); }
+  };
+}
+// a word, rasterized in Geist and sampled into particles (edges get extra weight so the letters stay crisp)
+function glyphGen(str) {
+  return a => {
+    const cw = 1200, chh = 380, c = cvs(cw, chh), g = c.getContext('2d', { willReadFrequently: true }), r = a.r;
+    g.font = `800 260px ${FF.sans}`; const w = g.measureText(str).width, sc = Math.min(1, (cw - 80) / w);
+    g.setTransform(sc, 0, 0, sc, cw / 2, chh / 2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(str, 0, 0);
+    const d = g.getImageData(0, 0, cw, chh).data, ins = (x, y) => x >= 0 && y >= 0 && x < cw && y < chh && d[(y * cw + x) * 4 + 3] > 127;
+    const fill = [], edge = [];
+    for (let y = 0; y < chh; y += 2) for (let x = 0; x < cw; x += 2) if (ins(x, y)) (ins(x - 4, y) && ins(x + 4, y) && ins(x, y - 4) && ins(x, y + 4) ? fill : edge).push(x, y);
+    if (!fill.length) fill.push(...edge); if (!edge.length) edge.push(...fill); if (!fill.length) { fill.push(cw / 2, chh / 2); edge.push(cw / 2, chh / 2); }
+    const k = 15 / (w * sc);
+    for (let n = 0; n < N; n++) {
+      const E = r() < .45, arr = E ? edge : fill, j = (r() * arr.length / 2 | 0) * 2;
+      const z = E ? (r() < .5 ? -.45 : .45) + (r() - .5) * .08 : (r() - .5) * .9;
+      a.put((arr[j] - cw / 2 + (r() - .5) * 2) * k, -(arr[j + 1] - chh / 2 + (r() - .5) * 2) * k, z, r() < .1 ? CORAL : INK);
+    }
+  };
+}
+
+const GEN = {
+  dust(a) { for (let k = 0; k < N; k++) { const u = a.r(); a.put((a.r() - .5) * 30, (a.r() - .5) * 44, (a.r() - .5) * 14, u < .75 ? INK : u < .9 ? GRA : CORAL); } },
+  point(a) { for (let k = 0; k < N; k++) a.put(a.g() * .35, a.g() * .35, a.g() * .35, a.r() < .5 ? CORAL : INK); },
+  pro(a) {                                           // one room: the Pro plan, drawn at 1×
+    const r = a.r, O = 3, I = 2.75, D0 = -1, D1 = .4, W0 = -1, W1 = 1;
+    const wall = [
+      [-O, 0, -O, O, 0, -O], [O, 0, -O, O, 0, W0], [O, 0, W1, O, 0, O], [O, 0, O, D1, 0, O], [D0, 0, O, -O, 0, O], [-O, 0, O, -O, 0, -O],
+      [-I, 0, -I, I, 0, -I], [I, 0, -I, I, 0, W0], [I, 0, W1, I, 0, I], [I, 0, I, D1, 0, I], [D0, 0, I, -I, 0, I], [-I, 0, I, -I, 0, -I],
+      [D0, 0, I, D0, 0, O], [D1, 0, I, D1, 0, O], [I, 0, W0, O, 0, W0], [I, 0, W1, O, 0, W1],
+    ];
+    const win = [[2.83, 0, W0, 2.83, 0, W1], [2.875, 0, W0, 2.875, 0, W1], [2.92, 0, W0, 2.92, 0, W1]];
+    const door = [[D0, 0, I, D0, 0, I - 1.4], ...arcXZ(D0, I, 1.4, 0, -PI / 2, 24)];
+    const dim = [[-O, 0, 4.2, O, 0, 4.2], [-O, 0, 3.25, -O, 0, 4.45], [O, 0, 3.25, O, 0, 4.45], [-O - .15, 0, 4.35, -O + .15, 0, 4.05], [O - .15, 0, 4.35, O + .15, 0, 4.05]];
+    const desk = rectXZ(-2.45, -2.6, -.55, -1.75), chair = [...rectXZ(-1.85, -1.45, -1.15, -.85), ...arcXZ(-1.5, -.85, .35, 0, PI, 8)], lap = rectXZ(-1.95, -2.5, -1.05, -1.95);
+    const sW = S3(wall), sWin = S3(win), sD = S3(door), sDim = S3(dim), sF = S3([...desk, ...chair]), sL = S3(lap);
+    for (let k = 0; k < N; k++) {
+      const u = r(); let p, c = INK;
+      if (u < .34) p = sW(r());
+      else if (u < .52) {                              // poche: solid between the double walls
+        const side = r() * 4 | 0, s = (r() - .5) * 2 * O, d = lerp(I, O, r());
+        p = side === 0 ? [s, 0, -d] : side === 1 ? [d, 0, s] : side === 2 ? [s, 0, d] : [-d, 0, s];
+        if ((side === 2 && s > D0 && s < D1) || (side === 1 && s > W0 && s < W1)) p = sW(r());
+      }
+      else if (u < .58) { p = sWin(r()); c = GRA; }
+      else if (u < .65) { p = sD(r()); c = GRA; }
+      else if (u < .71) { p = sDim(r()); c = GRA; }
+      else if (u < .82) p = sF(r());
+      else if (u < .85) { p = sL(r()); c = CORAL; }
+      else { const g = Math.round((r() - .5) * 2 * I / .55) * .55, s = (r() - .5) * 2 * I; p = r() < .5 ? [g, 0, s] : [s, 0, g]; c = HAT; }
+      a.put(p[0] + (r() - .5) * .03, p[1] + (r() - .5) * .05, p[2] + (r() - .5) * .03, c);
+    }
+    segL(a, wall, INK); segL(a, win, GRA); segL(a, door, GRA); segL(a, dim, GRA); segL(a, desk, INK); segL(a, chair, INK); segL(a, lap, CORAL);
+    a.tag([1.5, 0, -1.3], 'PRO', '1× usage'); a.tag([0, 0, 4.8], '1×', '', 2);
+  },
+  plan10: planGen(false),
+  skyline: planGen(true),
+  week(a) {                                          // seven days, one limit
+    const r = a.r, HD = [6.5, 8.2, 5.6, 9.4, 7.6, 4.2, 3.1], SP = 2.3, B = .72, Y0 = -4.5, X = j => (j - 3) * SP, tot = HD.reduce((s, v) => s + v, 0);
+    const base = [[-8.6, Y0, 0, 8.6, Y0, 0]], br = [[-7.7, 5.7, 0, -7.7, 6.3, 0], [-7.7, 6.3, 0, 7.7, 6.3, 0], [7.7, 6.3, 0, 7.7, 5.7, 0], [0, 6.3, 0, 0, 6.8, 0]], sB = S3(base), sBr = S3(br);
+    for (let k = 0; k < N; k++) {
+      const u = r();
+      if (u < .8) {
+        let v = r() * tot, j = 0; while (v > HD[j] && j < 6) { v -= HD[j]; j++; }
+        const h = HD[j]; let px = (r() - .5) * 2 * B, pz = (r() - .5) * 2 * B, py = r() * h; const f = r();
+        if (f < .3) { const e = r() * 3 | 0; if (e === 0) { px = px < 0 ? -B : B; pz = pz < 0 ? -B : B; } else if (e === 1) { py = py < h / 2 ? 0 : h; pz = pz < 0 ? -B : B; } else { py = py < h / 2 ? 0 : h; px = px < 0 ? -B : B; } }
+        else if (f < .85) { const s = r() * 3 | 0; if (s === 0) px = px < 0 ? -B : B; else if (s === 1) pz = pz < 0 ? -B : B; else py = h; }
+        a.put(X(j) + px, Y0 + py, pz, COBI);
+      } else if (u < .88) { const p = sB(r()); a.put(p[0], p[1] + (r() - .5) * .05, p[2] + (r() - .5) * .3, INK); }
+      else if (u < .96) { const p = sBr(r()); a.put(p[0], p[1], p[2] + (r() - .5) * .08, INK); }
+      else { const j = r() * 7 | 0; a.put(X(j) + (r() - .5) * .05, Y0 - r() * .4, 0, INK); }
+    }
+    HD.forEach((h, j) => segL(a, boxSegs(X(j) - B, Y0, -B, X(j) + B, Y0 + h, B), INK));
+    segL(a, base, INK); segL(a, br, INK);
+    'MTWTFSS'.split('').forEach((d, j) => a.tag([X(j), Y0 - 1.2, B], d, '', 2));
+    a.tag([0, 6.8, 0], 'ONE WEEKLY LIMIT', 'all seven days');
+  },
+  clock(a) {                                         // the five-hour window
+    const r = a.r, R = 7.6, hA = h => PI / 2 - h / 12 * TAU, P = (th, rad, z = 0) => [rad * Math.cos(th), rad * Math.sin(th), z];
+    for (let k = 0; k < N; k++) {
+      const u = r(), z = (r() - .5) * .25;
+      if (u < .26) a.put(...P(r() * TAU, R + (r() - .5) * .14, z), INK);
+      else if (u < .31) a.put(...P(r() * TAU, R + .55 + (r() - .5) * .05, z), GRA);
+      else if (u < .44) { const m = r() * 60 | 0, big = m % 5 === 0; a.put(...P(PI / 2 - m / 60 * TAU, R - .2 - r() * (big ? .95 : .38), z), big ? INK : GRA); }
+      else if (u < .84) {
+        const e = r(); let th, rad;
+        if (e < .25) { th = e < .125 ? hA(0) : hA(5); rad = r() * (R - .75); } else { th = hA(0) - r() * (5 / 12) * TAU; rad = (R - .75) * Math.sqrt(r()); }
+        a.put(...P(th, rad, z * .6), ROSE);
+      } else if (u < .95) {
+        const hr = r() < .45, th = hr ? hA(5) : hA(0), s = r() * (hr ? 4.3 : 6.2), w = (r() - .5) * (hr ? .32 : .2);
+        a.put(s * Math.cos(th) - w * Math.sin(th), s * Math.sin(th) + w * Math.cos(th), .3 + z * .3, INK);
+      } else a.put(...P(r() * TAU, Math.sqrt(r()) * .38, .35), INK);
+    }
+    segL(a, arcXY(0, 0, R, 0, TAU, 96), INK);
+    segL(a, [[0, 0, 0, ...P(hA(0), R - .75)], [0, 0, 0, ...P(hA(5), R - .75)], ...arcXY(0, 0, R - .75, hA(0), hA(5), 30)], ROSE);
+    a.tag(P(hA(-.45), R - 2.0), '12', '', 2); a.tag(P(hA(5.45), R - 2.0), '5', '', 2);
+    a.tag(P(hA(2.5), 3.8), '5h', 'current session');
+  },
+  laptopO: laptopGen(1.85),
+  laptopC: laptopGen(.04),
+  gauge(a) {                                         // the weekly limit, as a dial
+    const r = a.r, R0 = 6.4, R1 = 7.8, F = .38, th = p => PI - p * PI, P = (p, rad, z = 0) => [rad * Math.cos(th(p)), rad * Math.sin(th(p)), z];
+    for (let k = 0; k < N; k++) {
+      const u = r(), z = (r() - .5) * .3;
+      if (u < .46) a.put(...P(r() * F, lerp(R0, R1, r()), z), COBI);
+      else if (u < .6) { const p = F + r() * (1 - F), e = r(); a.put(...P(p, e < .5 ? (e < .25 ? R0 : R1) : lerp(R0, R1, r()), z), e < .5 ? INK : HAT); }
+      else if (u < .66) a.put(...P(r(), R1 + .35 + (r() - .5) * .04, z * .3), GRA);
+      else if (u < .76) { const m = r() * 11 | 0; a.put(...P(m / 10, R1 + .6 + r() * (m % 5 ? .45 : .9), z * .3), INK); }
+      else if (u < .82) a.put(...P(r() < .5 ? 0 : 1, lerp(R0, R1, r()), z), INK);
+      else if (u < .95) { const s = r() * (R0 - .5), w = (r() - .5) * .22, t0 = th(F); a.put(s * Math.cos(t0) - w * Math.sin(t0), s * Math.sin(t0) + w * Math.cos(t0), .3, INK); }
+      else { const p = r(), rad = Math.sqrt(r()) * .55; a.put(rad * Math.cos(p * TAU), rad * Math.sin(p * TAU), .35, INK); }
+    }
+    segL(a, [...arcXY(0, 0, R0, PI, 0, 48), ...arcXY(0, 0, R1, PI, 0, 48)], INK);
+    segL(a, [[...P(F, R0), ...P(F, R1)]], COBI);
+    a.tag([-(R0 + R1) / 2, -1.1, 0], '0%', '', 2); a.tag([(R0 + R1) / 2, -1.1, 0], '100%', '', 2);
+    a.tag(P(F, R1), 'WEEKLY', '38% used');
+  },
+  g20: glyphGen('20×'),
+  gultra: glyphGen('ULTRA'),
+  g10: glyphGen('10×'),
+  ring(a) {                                          // the compass circle, drawn clockwise from the top
+    for (let k = 0; k < N; k++) { const th = PI / 2 - k / N * TAU, rad = 8.4 + a.g() * .06; a.put(rad * Math.cos(th), rad * Math.sin(th), a.g() * .05, a.r() < .5 ? CORAL : CORALD); }
+    segL(a, arcXY(0, 0, 8.4, PI / 2, PI / 2 - TAU, 96), CORAL);
+  },
+  asterisk(a) {                                      // twelve rays, drafted one per pen tick
+    for (let n = 0; n < N; n++) {
+      const k = n * 12 / N | 0, f = (n - k * N / 12) / (N / 12), an = PI / 2 - (k * 30 + 15) * PI / 180, Lr = k % 2 ? 7.6 : 9.2, r0 = 1.1;
+      const s = r0 + f * (Lr - r0), w = .55 * (1 - .78 * f), lat = (a.r() - .5) * 2 * w;
+      a.put(Math.cos(an) * s - Math.sin(an) * lat, Math.sin(an) * s + Math.cos(an) * lat, (a.r() - .5) * .5, k % 2 ? CORALD : CORAL);
+    }
+    for (let k = 0; k < 12; k++) {
+      const an = PI / 2 - (k * 30 + 15) * PI / 180, Lr = k % 2 ? 7.6 : 9.2, c = Math.cos(an), s = Math.sin(an), w0 = .55, w1 = .12;
+      a.seg([c * 1.1, s * 1.1, 0], [c * Lr, s * Lr, 0], CORALD);
+      a.seg([c * 1.1 - s * w0, s * 1.1 + c * w0, 0], [c * Lr - s * w1, s * Lr + c * w1, 0], CORAL);
+      a.seg([c * 1.1 + s * w0, s * 1.1 - c * w0, 0], [c * Lr + s * w1, s * Lr - c * w1, 0], CORAL);
+    }
+  },
+};
+
+// per-form look: point size (px at the camera distance), alpha, spin and a base camera
+const FCFG = {
+  dust: { px: 2, alpha: .75 }, point: { px: 3, alpha: 1 },
+  pro: { px: 2, alpha: .95, cam: { dist: 24, pitch: .95, drift: .03 } },
+  plan10: { px: 2, alpha: .95, cam: { dist: 46, pitch: 1.0, drift: .02 } },
+  skyline: { px: 2.3, alpha: .9, cam: { dist: 50, pitch: .3, yaw: .6, drift: .07 } },
+  week: { px: 2.2, alpha: .95, cam: { dist: 44, pitch: .18, yaw: .3, drift: -.03 } },
+  clock: { px: 2.2, alpha: .95, cam: { dist: 52, pitch: .05, yaw: -.15, drift: .03 } },
+  laptopO: { px: 2.1, alpha: .9, cam: { dist: 40, pitch: .5, yaw: .55, drift: .05 } },
+  laptopC: { px: 2.1, alpha: .9, cam: { dist: 40, pitch: .5, yaw: .55, drift: .05 } },
+  gauge: { px: 2.2, alpha: .95, cam: { dist: 50, pitch: .1, drift: .02 } },
+  g20: { px: 2.2, alpha: .95, cam: { dist: 40, pitch: .05, drift: .03 } },
+  gultra: { px: 2.2, alpha: .95, cam: { dist: 40, pitch: .05, drift: -.03 } },
+  g10: { px: 2.2, alpha: .95, cam: { dist: 40, pitch: .08, drift: .03 } },
+  ring: { px: 2.6, alpha: 1, spin: .08, axis: 'z', cam: { dist: 54 } },
+  asterisk: { px: 2.6, alpha: 1, spin: .08, axis: 'z', cam: { dist: 54 } },
+};
+
+/* ════════════════════════════════════════════════════════════
+   4. THE CUT LIST — every segment morphs the particles into its form
+   ════════════════════════════════════════════════════════════ */
+const SN = { spread: .2, noise: .5, swirl: .3 };
+const SEGS = [
+  [0, 'pro', 1.4, { from: 'dust', spread: .5, noise: 1.2, swirl: 1.2, blend: 1 }],
+  [T.scale, 'plan10', .9, { spread: .4, noise: .8, swirl: .5, blend: 1 }],
+  [T.week, 'week', .6, { spread: .4, noise: .8, swirl: .4, blend: 1 }],
+  [T.clock, 'clock', .6, { spread: .4, noise: .8, swirl: .6, blend: 1 }],
+  [T.build, 'plan10', .7, { spread: .4, noise: .7, swirl: .4, blend: 1 }],
+  [T.drop, 'skyline', BEAT, { spread: .12, noise: .5, swirl: 0, blend: 1 }],
+  [T.orbit, 'skyline', 0, { cam: { yaw: 1.5, pitch: .15, dist: .85 } }],
+  [at(7, 8), 'skyline', 0, { cam: { yaw: -1.3, pitch: .55, dist: .9 } }],
+  [at(7, 12), 'laptopO', .3, { spread: .3, noise: .6, swirl: .6 }],
+  [T.lid, 'laptopC', .1, { spread: .05, noise: .1 }],
+  [T.rename, 'g20', .35, { burst: 4, spread: .3, noise: .8, swirl: .6 }],
+  [at(9, 6), 'gultra', .45, { spread: .5, noise: .8, swirl: .8 }],
+  [T.usage, 'gauge', .5, { spread: .4, noise: .7, swirl: .5, blend: 1 }],
+  [T.recap, 'plan10', .14, SN], [at(11, 4), 'week', .14, SN], [at(11, 8), 'clock', .14, SN], [at(11, 12), 'gultra', .14, SN],
+  [T.drop2, 'skyline', .4, { burst: 6, spread: .3, noise: 1, swirl: .6, cam: { yaw: .2, pitch: -.22, dist: .75 } }],
+  [at(12, 8), 'g10', .3, { spread: .3, noise: .8, swirl: .6 }],
+  [T.build2, 'skyline', .12, { ...SN, cam: { yaw: -.8, pitch: .3 } }], [at(13, 2), 'g10', .12, SN], [at(13, 4), 'skyline', .12, { ...SN, cam: { yaw: 1.1, pitch: .1, dist: .8 } }], [at(13, 6), 'gultra', .12, SN],
+  [T.suck, 'point', 7 * STEP, { spread: .25, noise: .3, swirl: 2.2, blend: 1 }],
+  [T.star, 'ring', 4 * STEP, { spread: .7, seq: 1, burst: 3, noise: .4, phase: 0 }],
+  [at(14, 4), 'asterisk', 12 * STEP, { spread: .9, seq: 1, noise: .3, phase: 0 }],
+].map(([t0, form, morph, o], i, arr) => ({ i, t0, form, morph, from: o.from || (i ? arr[i - 1][1] : 'dust'), spread: o.spread ?? .3, noise: o.noise ?? .6, swirl: o.swirl ?? 0, burst: o.burst || 0, blend: !!o.blend, cam: o.cam || null, seq: o.seq || 0, phase: o.phase ?? i * 1.7 }));
+SEGS.forEach((s, i) => { s.prevT0 = i ? SEGS[i - 1].t0 : 0; s.prevPhase = i ? SEGS[i - 1].phase : 0; s.prevCam = i ? SEGS[i - 1].cam : null; });
+const segAt = t => { let i = 0; while (i + 1 < SEGS.length && t >= SEGS[i + 1].t0) i++; return i; };
+const times = arr => Float64Array.from(arr, e => e.t);
+const VE = {
+  kick: times(SONG.kick), clap: times([...SONG.clap, ...SONG.snare].sort((a, b) => a.t - b.t)), pen: times(SONG.pen),
+  cut: Float64Array.from(SEGS.filter(s => s.t0 > 0 && s.morph < .3).map(s => s.t0)),
+  boom: Float64Array.from([T.drop, T.drop2, T.star]), stamp: Float64Array.from([T.stamp]), lid: Float64Array.from([T.lid]), key: Float64Array.from([at(5, 14)]),
+};
+
+/* ════════════════════════════════════════════════════════════
+   5. THE 3D LAYER — one Points cloud, a morph shader, line overlays
+   ════════════════════════════════════════════════════════════ */
+// paper ink → blueprint white: dark neutrals invert, saturated colours brighten
+const INV = `vec3 inv(vec3 c){float L=dot(c,vec3(.299,.587,.114)),s=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));return mix(vec3(1.-L*.9),c*1.15+.28,clamp(s*1.4,0.,1.));}`;
+const PVS = `
+uniform float uMix,uSpread,uTime,uPxA,uPxB,uK,uNoise,uBurst,uSwirl,uPulse,uAlphaA,uAlphaB,uSeq,uInv;
+uniform mat4 uMA,uMB;
+attribute vec3 aA,aB,aCA,aCB; attribute vec4 aR; attribute float aI;
+varying vec3 vC; varying float vAl;
+float ease(float x){return x<.5?4.*x*x*x:1.-pow(-2.*x+2.,3.)/2.;}
+${INV}
+void main(){
+  float st=mix(aR.x,aI,uSeq);
+  float k=clamp((uMix-st*uSpread)/max(1e-4,1.-uSpread),0.,1.);
+  float e=ease(k), b=sin(3.14159*k);
+  vec3 p=mix((uMA*vec4(aA,1.)).xyz,(uMB*vec4(aB,1.)).xyz,e);
+  float sw=uSwirl*b*(.5+aR.w), cs=cos(sw), sn=sin(sw); p.xz=mat2(cs,-sn,sn,cs)*p.xz;
+  vec3 n=vec3(sin(aR.z*6.283+uTime*1.7+p.y*.4),sin(aR.w*6.283+uTime*1.3+p.z*.4),sin(aR.z*11.7+uTime*1.1+p.x*.4));
+  p+=n*(uNoise*b+.03);
+  vec3 dir=normalize(p+n*.3+vec3(1e-3));
+  p+=dir*uBurst*b*(.4+aR.w);
+  p*=1.+uPulse;
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  gl_Position=projectionMatrix*mv;
+  gl_PointSize=clamp(mix(uPxA,uPxB,e)*(.55+.9*aR.y)*uK/-mv.z,1.,64.);
+  vec3 c=mix(aCA,aCB,e); vC=mix(c,inv(c),uInv);
+  vAl=mix(uAlphaA,uAlphaB,e);
+}`;
+const PFS = `
+uniform float uSoft;
+varying vec3 vC; varying float vAl;
+void main(){ vec2 d=gl_PointCoord-.5; float r=dot(d,d)*4.; if(r>1.)discard; float a=mix(1.-smoothstep(.55,1.,r),exp(-r*3.),uSoft); gl_FragColor=vec4(vC,a*vAl); }`;
+const LVS = `attribute vec3 aCol; varying vec3 vC; void main(){ vC=aCol; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+const LFS = `uniform float uA,uInv; varying vec3 vC; ${INV} void main(){ gl_FragColor=vec4(mix(vC,inv(vC),uInv),uA); }`;
+
+let R3 = null, TC = null, SCN = null, CAM = null, PTS = null, PMAT = null, READY = false;
+const FORM = {}, ATTR = {}, LINES = {};
+function cvs(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const G1 = cvs(360, 640), G2 = cvs(180, 320), G3 = cvs(90, 160), g1 = G1.getContext('2d'), g2 = G2.getContext('2d'), g3 = G3.getContext('2d');
+function prep3D() {
+  if (READY) return;
+  R3 = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  R3.setPixelRatio(1); R3.setSize(W, H, false); R3.setClearColor(0x000000, 0); TC = R3.domElement;
+  SCN = new THREE.Scene(); CAM = new THREE.PerspectiveCamera(40, W / H, .1, 600);
+  for (const n in GEN) {
+    const f = FORM[n] = buildForm(n, GEN[n]);
+    ATTR[n] = { pos: new THREE.BufferAttribute(f.pos, 3), col: new THREE.BufferAttribute(f.col, 3) };
+    if (f.L) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(f.L, 3)); g.setAttribute('aCol', new THREE.BufferAttribute(f.LC, 3));
+      const m = new THREE.ShaderMaterial({ uniforms: { uA: { value: 1 }, uInv: { value: 0 } }, vertexShader: LVS, fragmentShader: LFS, transparent: true, depthTest: false, depthWrite: false });
+      const o = new THREE.LineSegments(g, m); o.frustumCulled = false; o.matrixAutoUpdate = false; o.visible = false; SCN.add(o); LINES[n] = o;
+    }
+  }
+  const geo = new THREE.BufferGeometry(), R = new Float32Array(N * 4), I = new Float32Array(N), rr = mulberry32(99);
+  for (let i = 0; i < N * 4; i++) R[i] = rr();
+  for (let i = 0; i < N; i++) I[i] = i / N;
+  geo.setAttribute('position', ATTR.dust.pos); geo.setAttribute('aA', ATTR.dust.pos); geo.setAttribute('aB', ATTR.dust.pos);
+  geo.setAttribute('aCA', ATTR.dust.col); geo.setAttribute('aCB', ATTR.dust.col); geo.setAttribute('aR', new THREE.BufferAttribute(R, 4)); geo.setAttribute('aI', new THREE.BufferAttribute(I, 1));
+  const u = {}; ['uMix', 'uSpread', 'uTime', 'uPxA', 'uPxB', 'uK', 'uNoise', 'uBurst', 'uSwirl', 'uPulse', 'uAlphaA', 'uAlphaB', 'uSoft', 'uSeq', 'uInv'].forEach(k => u[k] = { value: 0 });
+  u.uMA = { value: new THREE.Matrix4() }; u.uMB = { value: new THREE.Matrix4() };
+  PMAT = new THREE.ShaderMaterial({ uniforms: u, vertexShader: PVS, fragmentShader: PFS, transparent: true, depthTest: false, depthWrite: false });
+  PTS = new THREE.Points(geo, PMAT); PTS.frustumCulled = false; SCN.add(PTS);
+  CAM.position.set(0, 0, 40); CAM.lookAt(0, 0, 0);
+  for (const n in GEN) { setPair(n, n); R3.render(SCN, CAM); }       // upload every form's buffers once
+  CUR.pair = '';
+  READY = true;
+}
+const CUR = { pair: '' };
+function setPair(A, B) {
+  const key = A + '>' + B; if (CUR.pair === key) return; CUR.pair = key;
+  const g = PTS.geometry; g.setAttribute('aA', ATTR[A].pos); g.setAttribute('aB', ATTR[B].pos); g.setAttribute('aCA', ATTR[A].col); g.setAttribute('aCB', ATTR[B].col); g.setAttribute('position', ATTR[B].pos);
+}
+const MX = new THREE.Matrix4(), MY = new THREE.Matrix4(), MZ = new THREE.Matrix4();
+function formMat(name, lt, phase, out) {
+  const c = FCFG[name], ang = (c.spin || 0) * lt + (c.spin ? phase : 0);
+  MX.makeRotationX(c.tilt || 0);
+  if (c.axis === 'z') MY.makeRotationZ(-ang).multiply(MZ.makeRotationY(.14 * Math.sin(lt * 1.3))); else MY.makeRotationY(ang);
+  return out.multiplyMatrices(MX, MY);
+}
+function camFor(form, over, lt) {
+  const b = FCFG[form].cam || {}, o = over || {};
+  const P = { dist: (b.dist || 40) * (o.dist || 1), yaw: (b.yaw || 0) + (o.yaw || 0), pitch: (b.pitch || 0) + (o.pitch || 0), roll: (b.roll || 0) + (o.roll || 0), fov: 40 };
+  P.yaw += (b.drift ?? .03) * lt; P.dist *= 1 - .03 * Math.min(lt, 2.5);
+  return P;
+}
+function aim(cam, P, off) {
+  const cp = Math.cos(P.pitch);
+  cam.position.set(P.dist * Math.sin(P.yaw) * cp, P.dist * Math.sin(P.pitch), P.dist * Math.cos(P.yaw) * cp);
+  cam.up.set(Math.sin(P.roll), Math.cos(P.roll), 0); cam.lookAt(0, 0, 0);
+  cam.fov = P.fov; cam.aspect = W / H; cam.setViewOffset(W, H, 0, off, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
+function lineDraw(n, t, lt) {                          // how much of a form's line overlay is drawn on
+  if (n === 'plan10') return clamp(lt / .9);
+  if (n === 'ring') return clamp(lt / (4 * STEP));
+  if (n === 'asterisk') return clamp((t - at(14, 4)) / (12 * STEP));
+  return clamp(lt / .4);
+}
+function draw3D(t) {
+  const i = segAt(t), s = SEGS[i], lt = t - s.t0, A = s.from, B = s.form;
+  const u = s.morph > 0 ? clamp(lt / s.morph) : 1, ue = eInOut(u), cob = isCob(t), lid = isLid(t), U = PMAT.uniforms;
+  setPair(A, B);
+  const MA = formMat(A, t - s.prevT0, s.prevPhase, U.uMA.value), MB = formMat(B, lt, s.phase, U.uMB.value);
+  // camera: slow morphs blend from the previous framing, cuts jump
+  let P = camFor(B, s.cam, lt);
+  if (s.blend && u < 1) { const P0 = camFor(A === 'dust' ? B : A, s.prevCam, t - s.prevT0); for (const k in P) P[k] = lerp(P0[k], P[k], ue); }
+  let off = -60;
+  if (t >= T.end) { const e = eInOut(ramp(t, T.end, T.end + .5)); off = lerp(-60, 190, e); P.dist *= lerp(1, 1.35, e); }
+  aim(CAM, P, off);
+  const fa = FCFG[A], fb = FCFG[B];
+  U.uMix.value = u; U.uSpread.value = s.spread; U.uTime.value = t; U.uK.value = P.dist; U.uSeq.value = s.seq; U.uInv.value = cob ? 1 : 0;
+  U.uPxA.value = fa.px; U.uPxB.value = fb.px; U.uAlphaA.value = fa.alpha; U.uAlphaB.value = fb.alpha;
+  U.uNoise.value = s.noise; U.uBurst.value = s.burst; U.uSwirl.value = s.swirl;
+  U.uPulse.value = t >= T.star ? env(VE.kick, t, .12) * .05 : cob ? env(VE.kick, t, .1) * .025 : 0;
+  U.uSoft.value = cob ? 1 : 0;
+  PMAT.blending = cob ? THREE.AdditiveBlending : THREE.NormalBlending;
+  // line overlays of the outgoing and incoming forms
+  for (const n in LINES) LINES[n].visible = false;
+  const lay = (n, M, k, draw) => {
+    const l = LINES[n]; if (!l || k <= .01) return;
+    l.visible = true; l.matrix.copy(M); l.matrixWorldNeedsUpdate = true;
+    l.material.blending = cob ? THREE.AdditiveBlending : THREE.NormalBlending;
+    l.material.uniforms.uA.value = k * (cob ? .55 : .8); l.material.uniforms.uInv.value = cob ? 1 : 0;
+    const cnt = l.geometry.attributes.position.count; l.geometry.setDrawRange(0, Math.floor(cnt * draw / 2) * 2);
+  };
+  if (A !== B) lay(A, MA, 1 - ue, 1);
+  lay(B, MB, B === 'skyline' ? ue * ue * ue : ue, lineDraw(B, t, lt));
+  R3.setClearColor(0x000000, 0); R3.clear();
+  R3.render(SCN, CAM);
+  return { i, s, A, B, u, ue, lt, cob, lid, MA, MB, P };
+}
+const VV = new THREE.Vector3();
+function proj(p, M) { VV.set(p[0], p[1], p[2]).applyMatrix4(M).project(CAM); return [(VV.x + 1) / 2 * W, (1 - VV.y) / 2 * H, VV.z]; }
+/* ════════════════════════════════════════════════════════════
+   6. DRAWING KIT + HUD — the drawing sheet, captions, the stamp
+   ════════════════════════════════════════════════════════════ */
+function fnt(g, px, fam = 'mono', style = '') { g.font = `${style ? style + ' ' : ''}${px}px ${FF[fam]}`; }
+function txt(g, s, x, y, { px = 18, fam = 'mono', style = '', col = C.ink, align = 'left', base = 'alphabetic', a = 1, track = 0 } = {}) {
+  if (a <= 0) return; fnt(g, px, fam, style); g.textAlign = align; g.textBaseline = base; g.fillStyle = col;
+  if (track && 'letterSpacing' in g) g.letterSpacing = track + 'px';
+  const ga = g.globalAlpha; g.globalAlpha = ga * a; g.fillText(s, x, y); g.globalAlpha = ga;
+  if (track && 'letterSpacing' in g) g.letterSpacing = '0px';
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+const TH = (cob, lid) => cob
+  ? { ink: '#FFFFFF', mut: 'rgba(255,255,255,.66)', faint: 'rgba(255,255,255,.3)', acc: C.butter, fill: lid ? '#0E1B5C' : C.cobalt }
+  : { ink: C.ink, mut: 'rgba(26,23,20,.58)', faint: 'rgba(26,23,20,.22)', acc: C.coral, fill: C.paper };
+
+// word-by-word caption; o.hi lists the words drawn in the accent colour
+function caption(f, t, s, t0, t1, y, o = {}) {
+  if (t < t0 || t > t1) return;
+  const px = o.px || 52, fam = o.fam || 'serif', style = o.style || 'italic 500', words = s.split(' '), lines = [[]], maxW = o.maxW || 620;
+  fnt(f, px, fam, style); let lw = 0;
+  for (const w of words) { const ww = f.measureText(w + ' ').width; if (lw + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(w); lw += ww; }
+  const out = (1 - ramp(t, t1 - .1, t1)) * (o.a ?? 1); let wi = 0;
+  lines.forEach((ln, li) => {
+    fnt(f, px, fam, style);
+    const tw = f.measureText(ln.join(' ')).width; let x = W / 2 - tw / 2;
+    for (const w of ln) {
+      const ta = t0 + wi * (o.rate ?? STEP * .8), k = ramp(t, ta, ta + .08);
+      if (k > 0) txt(f, w, x, y + li * px * 1.12 + (1 - eOutExpo(k)) * 12, { px, fam, style, col: o.hi && o.hi.includes(w) ? o.acc : o.col, a: k * out });
+      fnt(f, px, fam, style); x += f.measureText(w + ' ').width; wi++;
+    }
+  });
+}
+
+// the drawing sheet: border, zone markers, registration marks, header
+function sheet(f, t, st, th) {
+  const X0 = 16, Y0 = 34, X1 = W - 16, Y1 = H - 34, p = eInOut(ramp(t, .05, at(0, 12)));
+  f.save(); f.strokeStyle = th.ink; f.lineWidth = 2;
+  const pts = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1], [X0, Y0]]; let rem = p * 2 * ((X1 - X0) + (Y1 - Y0));
+  f.beginPath(); f.moveTo(X0, Y0);
+  for (let k = 1; k < 5 && rem > 0; k++) { const [ax, ay] = pts[k - 1], [bx, by] = pts[k], L = Math.hypot(bx - ax, by - ay), q = Math.min(1, rem / L); f.lineTo(ax + (bx - ax) * q, ay + (by - ay) * q); rem -= L; }
+  f.stroke();
+  const ia = ramp(t, at(0, 10), at(0, 14));
+  if (ia > 0) {
+    f.globalAlpha = ia; f.lineWidth = 1; f.strokeRect(22.5, 40.5, W - 45, H - 81);
+    for (let i = 0; i < 4; i++) {
+      const x = X0 + (i + .5) * (X1 - X0) / 4;
+      txt(f, String(i + 1), x, 27, { px: 10, fam: 'mono', style: '600', col: th.mut, align: 'center' }); txt(f, String(i + 1), x, H - 17, { px: 10, fam: 'mono', style: '600', col: th.mut, align: 'center' });
+      if (i) { const xb = X0 + i * (X1 - X0) / 4; f.fillStyle = th.ink; f.fillRect(xb, Y0 - 7, 1, 7); f.fillRect(xb, Y1, 1, 7); }
+    }
+    for (let j = 0; j < 6; j++) {
+      const y = Y0 + (j + .5) * (Y1 - Y0) / 6;
+      txt(f, 'ABCDEF'[j], 8, y + 4, { px: 9, fam: 'mono', style: '600', col: th.mut, align: 'center' }); txt(f, 'ABCDEF'[j], W - 8, y + 4, { px: 9, fam: 'mono', style: '600', col: th.mut, align: 'center' });
+      if (j) { const yb = Y0 + j * (Y1 - Y0) / 6; f.fillStyle = th.ink; f.fillRect(X0 - 7, yb, 7, 1); f.fillRect(X1, yb, 7, 1); }
+    }
+  }
+  pts.slice(0, 4).forEach(([x, y], k) => {                     // registration marks land on the four pen notes of bar 1
+    const a = ramp(t, at(0, 4 * k), at(0, 4 * k) + .06); if (a <= 0) return;
+    f.globalAlpha = a; f.strokeStyle = th.ink; f.lineWidth = 1.5; f.beginPath(); f.moveTo(x - 10, y); f.lineTo(x + 10, y); f.moveTo(x, y - 10); f.lineTo(x, y + 10); f.stroke();
+    f.beginPath(); f.arc(x, y, 5.5, 0, TAU); f.stroke();
+  });
+  const ha = ramp(t, .3, .6); f.globalAlpha = 1;
+  txt(f, 'CLAUDE // ULTRA PLAN', 38, 72, { px: 14, fam: 'mono', style: '700', col: th.ink, a: ha, track: 2 });
+  txt(f, `SHEET ${String(Math.min(16, Math.floor(t / BAR) + 1)).padStart(2, '0')} / 16`, W - 38, 72, { px: 12, fam: 'mono', style: '600', col: th.mut, align: 'right', a: ha, track: 1 });
+  f.globalAlpha = ha; f.fillStyle = th.faint; f.fillRect(38, 86, W - 76, 1);
+  f.restore();
+}
+
+// title block (bottom right) and the scale bar (bottom left)
+const scaleN = t => t < T.scale ? 1 : 1 + Math.round(9 * eInOut(ramp(t, T.scale + .05, T.scale + BAR * .85)));
+function titleBlock(f, t, st, th) {
+  const a = ramp(t, at(0, 8), at(0, 12)); if (a <= 0) return;
+  const x = 418, y = 1112, w = W - 38 - x, h = 126, rh = h / 4;
+  f.save(); f.globalAlpha = a;
+  f.fillStyle = th.fill; f.fillRect(x, y, w, h); f.strokeStyle = th.ink; f.lineWidth = 1.5; f.strokeRect(x + .5, y + .5, w - 1, h - 1);
+  f.fillStyle = th.faint; for (let i = 1; i < 4; i++) f.fillRect(x + 1, y + i * rh, w - 2, 1); f.fillRect(x + w / 2, y + 3 * rh, 1, rh);
+  const lab = (s, xx, yy) => txt(f, s, xx, yy, { px: 8.5, fam: 'mono', style: '700', col: th.mut, track: 1.2 });
+  const val = (s, xx, yy, o = {}) => txt(f, s, xx, yy, { px: 15, fam: 'sans', style: '600', col: th.ink, ...o });
+  lab('PROJECT', x + 10, y + 11); val('your next thing', x + 10, y + 27);
+  lab('PLAN', x + 10, y + rh + 11); val('ULTRA', x + 10, y + rh + 27, { style: '800', col: th.acc });
+  lab('SCALE', x + 10, y + 2 * rh + 11); val(`${scaleN(t)}× PRO`, x + 10, y + 2 * rh + 27);
+  lab('SHEET', x + 10, y + 3 * rh + 11); val(`${String(Math.min(16, Math.floor(t / BAR) + 1)).padStart(2, '0')} / 16`, x + 10, y + 3 * rh + 27, { fam: 'mono', px: 13 });
+  lab('SIGNED', x + w / 2 + 10, y + 3 * rh + 11);
+  const sg = ramp(t, at(15, 8), at(15, 10));
+  if (sg > 0) { f.save(); f.beginPath(); f.rect(x + w / 2 + 8, y + 3 * rh + 12, 120 * sg, rh); f.clip(); txt(f, 'you', x + w / 2 + 14, y + 3 * rh + 28, { px: 22, fam: 'hand', col: C.coral }); f.restore(); }
+  // scale bar
+  const sx = 38, sy = 1176, sw = 34, n = scaleN(t);
+  txt(f, 'SCALE · 1 ROOM = 1× PRO', sx, 1150, { px: 9, fam: 'mono', style: '700', col: th.mut, track: 1.2 });
+  for (let k = 0; k < 10; k++) { if (k < n) { f.fillStyle = k % 2 ? th.mut : th.ink; f.fillRect(sx + k * sw, sy, sw, 9); } f.strokeStyle = th.ink; f.lineWidth = 1; f.strokeRect(sx + k * sw + .5, sy + .5, sw, 9); }
+  [['0', 0], ['5×', 5], ['10×', 10]].forEach(([s, k]) => txt(f, s, sx + k * sw, sy + 28, { px: 10, fam: 'mono', style: '600', col: th.mut, align: k ? (k === 10 ? 'right' : 'center') : 'left' }));
+  f.restore();
+}
+
+// leader-line callouts and labels that ride on the 3D forms
+const TAGT = { pro: i => .7 + i * .3, plan10: i => at(2, 3 + i), week: i => i < 7 ? at(3, 2 * i) : at(3, 13), clock: i => i < 2 ? T.clock + .35 + i * .12 : at(4, 8), gauge: i => at(10, 2 + 2 * i), skyline: () => T.drop + BEAT };
+function drawTags(f, t, st, th) {
+  const fm = FORM[st.B]; if (!fm.tags.length || t >= T.end) return;
+  const a0 = ramp(st.u, .55, 1); if (a0 <= 0) return;
+  f.save();
+  fm.tags.forEach((tg, j) => {
+    const tt = TAGT[st.B] ? TAGT[st.B](j) : 0, a = a0 * ramp(t, tt, tt + .07); if (a <= 0) return;
+    const [x, y, z] = proj(tg.p, st.MB); if (z > 1 || x < -40 || x > W + 40 || y < 110 || y > 1090) return;
+    f.globalAlpha = a; const pop = lerp(8, 0, eOutExpo(ramp(t, tt, tt + .12)));
+    if (tg.kind === 2) { txt(f, tg.label, x, y + 5 + pop, { px: 14, fam: 'mono', style: '700', col: th.ink, align: 'center' }); return; }
+    const right = x < W * .6, bx = right ? x + 30 : x - 30, by = y - 48;
+    fnt(f, 14, 'mono', '700'); const w1 = f.measureText(tg.label).width; fnt(f, 11.5, 'mono', '500'); const w2 = tg.sub ? f.measureText(tg.sub).width : 0;
+    const bw = Math.max(w1, w2) + 20, bh = tg.sub ? 44 : 28, x0 = right ? bx : bx - bw;
+    f.strokeStyle = th.ink; f.lineWidth = 1.2; f.beginPath(); f.moveTo(x, y); f.lineTo(bx, by + bh / 2 + pop); f.stroke();
+    f.fillStyle = th.ink; f.beginPath(); f.arc(x, y, 3.5, 0, TAU); f.fill();
+    f.fillStyle = '#fff'; rr(f, x0, by + pop, bw, bh, 6); f.fill(); if (!st.cob) { f.strokeStyle = C.ink; f.lineWidth = 1.2; f.stroke(); }
+    txt(f, tg.label, x0 + 10, by + pop + 19, { px: 14, fam: 'mono', style: '700', col: st.cob ? C.cobalt : C.ink });
+    if (tg.sub) txt(f, tg.sub, x0 + 10, by + pop + 36, { px: 11.5, fam: 'mono', style: '500', col: st.cob ? 'rgba(46,91,255,.78)' : C.graphite });
+  });
+  f.restore();
+}
+
+// the rubber stamp: built once, with ink wear knocked out of it
+let STAMP = null;
+function stampCanvas() {
+  if (STAMP) return STAMP;
+  const c = cvs(560, 240), g = c.getContext('2d');
+  g.translate(280, 120); g.strokeStyle = C.rose; g.fillStyle = C.rose;
+  g.lineWidth = 7; rr(g, -262, -104, 524, 208, 18); g.stroke(); g.lineWidth = 2.5; rr(g, -246, -88, 492, 176, 10); g.stroke();
+  fnt(g, 150, 'sans', '800'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TEXT.stamp, 0, 10);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 2600; i++) { const s = .6 + rnd(i * 3.1) * 2.4; g.globalAlpha = .3 + .7 * rnd(i * 4.7); g.fillRect(rnd(i * 1.7) * 560, rnd(i * 2.3 + 9) * 240, s, s); }
+  for (let i = 0; i < 16; i++) { g.globalAlpha = .22; g.fillRect(0, rnd(i * 7.7) * 240, 560, 1 + rnd(i) * 2); }
+  STAMP = c; return c;
+}
+function hudStamp(f, t, th) {
+  if (t < T.stamp || t >= T.build + .05) return;
+  const k = eOutExpo(ramp(t, T.stamp, T.stamp + .07)), out = 1 - ramp(t, T.build - .06, T.build + .05), s = lerp(1.7, 1, k);
+  f.save(); f.globalAlpha = Math.min(1, k * 1.4) * out * .93; f.translate(W / 2, 700); f.rotate(-8 * PI / 180); f.scale(s, s); f.drawImage(stampCanvas(), -280, -120); f.restore();
+  txt(f, TEXT.stampFoot, W / 2, 1042, { px: 19, fam: 'sans', style: '500', col: th.mut, align: 'center', a: ramp(t, T.stamp + .15, T.stamp + .3) * out });
+}
+function hudKey(f, t, th) {                                   // the Enter key, pressed on the "key" hit
+  if (t < T.build || t >= T.drop) return;
+  const a = ramp(t, T.build, T.build + .1), press = t >= at(5, 14), x = W / 2, y = 1000, kw = 196, kh = 78, dy = press ? 7 : 0;
+  f.save(); f.globalAlpha = a;
+  f.fillStyle = C.ink; rr(f, x - kw / 2, y - kh / 2 + 9, kw, kh, 14); f.fill();
+  f.fillStyle = press ? C.coral : '#fff'; rr(f, x - kw / 2, y - kh / 2 + dy, kw, kh, 14); f.fill(); f.strokeStyle = C.ink; f.lineWidth = 2.5; f.stroke();
+  const fg = press ? '#fff' : C.ink;
+  txt(f, 'enter', x - 20, y + 9 + dy, { px: 27, fam: 'sans', style: '600', col: fg, align: 'center' });
+  f.strokeStyle = fg; f.lineWidth = 2.6; f.lineCap = 'round'; f.lineJoin = 'round';
+  f.beginPath(); f.moveTo(x + 62, y - 12 + dy); f.lineTo(x + 62, y + 5 + dy); f.lineTo(x + 36, y + 5 + dy); f.moveTo(x + 43, y - 2 + dy); f.lineTo(x + 36, y + 5 + dy); f.lineTo(x + 43, y + 12 + dy); f.stroke();
+  f.restore();
+}
+function hudLid(f, t, th) {                                   // close the laptop · it keeps building
+  if (t < at(7, 12) || t >= T.rename) return;
+  if (t < T.lid) { caption(f, t, TEXT.close, at(7, 12), T.lid - .02, 250, { px: 54, col: th.ink, acc: th.acc, hi: ['laptop.'], rate: STEP * .6 }); return; }
+  caption(f, t, TEXT.keeps, T.lid + .08, T.rename - .03, 250, { px: 54, col: '#fff', acc: C.butter, hi: ['building.'], rate: STEP * .8 });
+  const a = ramp(t, T.lid + .25, T.lid + .4) * (1 - ramp(t, T.rename - .08, T.rename)); if (a <= 0) return;
+  fnt(f, 20, 'mono', '600'); const tw = f.measureText(TEXT.chip).width, cw = tw + 66, x0 = W / 2 - cw / 2, y = 960, pulse = .5 + .5 * Math.sin(t * 9);
+  f.save(); f.globalAlpha = a;
+  f.fillStyle = 'rgba(255,255,255,.1)'; rr(f, x0, y - 26, cw, 52, 26); f.fill(); f.strokeStyle = 'rgba(255,255,255,.35)'; f.lineWidth = 1.2; f.stroke();
+  f.fillStyle = hexA(C.mint, .3 * pulse); f.beginPath(); f.arc(x0 + 28, y, 12, 0, TAU); f.fill();
+  f.fillStyle = C.mint; f.beginPath(); f.arc(x0 + 28, y, 6, 0, TAU); f.fill();
+  txt(f, TEXT.chip, x0 + 46, y + 7, { px: 20, fam: 'mono', style: '600', col: '#fff' });
+  txt(f, TEXT.chipNote, W / 2, y + 62, { px: 19, fam: 'sans', style: '500', col: 'rgba(255,255,255,.66)', align: 'center' });
+  f.restore();
+}
+function hudRename(f, t, th) {                                // Max 20x → Ultra
+  if (t < T.rename || t >= T.usage) return;
+  const out = 1 - ramp(t, T.usage - .08, T.usage);
+  fnt(f, 66, 'hand'); const s1 = 'Max 20x', w1 = f.measureText(s1).width, x1 = W / 2 - w1 / 2, y1 = 236, r1 = ramp(t, T.rename, T.rename + 3 * STEP);
+  f.save(); f.globalAlpha = out; f.beginPath(); f.rect(x1 - 10, y1 - 72, (w1 + 20) * r1, 104); f.clip(); txt(f, s1, x1, y1, { px: 66, fam: 'hand', col: '#fff' }); f.restore();
+  const k1 = ramp(t, at(9, 4), at(9, 4) + .1), k2 = ramp(t, at(9, 4) + .06, at(9, 4) + .16);
+  if (k1 > 0) {
+    f.save(); f.globalAlpha = out; f.strokeStyle = C.butter; f.lineWidth = 6; f.lineCap = 'round';
+    f.beginPath(); f.moveTo(x1 - 14, y1 - 18); f.lineTo(x1 - 14 + (w1 + 28) * k1, y1 - 18 - 9 * k1); f.stroke();
+    if (k2 > 0) { f.beginPath(); f.moveTo(x1 - 8, y1 - 4); f.lineTo(x1 - 8 + (w1 + 18) * k2, y1 - 4 - 7 * k2); f.stroke(); }
+    f.restore();
+  }
+  fnt(f, 116, 'hand'); const s2 = 'Ultra', w2 = f.measureText(s2).width, x2 = W / 2 - w2 / 2, y2 = 392, r2 = ramp(t, at(9, 6), at(9, 10));
+  if (r2 > 0) {
+    f.save(); f.globalAlpha = out; f.beginPath(); f.rect(x2 - 12, y2 - 112, (w2 + 24) * r2, 150); f.clip(); txt(f, s2, x2, y2, { px: 116, fam: 'hand', col: C.butter }); f.restore();
+    const u = ramp(t, at(9, 10), at(9, 11.5));
+    if (u > 0) { f.save(); f.globalAlpha = out; f.strokeStyle = C.butter; f.lineWidth = 4; f.lineCap = 'round'; f.beginPath(); f.moveTo(x2, y2 + 22); f.quadraticCurveTo(W / 2, y2 + 34, x2 + (w2 + 10) * u, y2 + 14); f.stroke(); f.restore(); }
+  }
+  caption(f, t, TEXT.rename, at(9, 8), T.usage - .02, 965, { px: 34, fam: 'sans', style: '600', col: '#fff', acc: C.butter, hi: ['Ultra.'], rate: STEP * .6 });
+  txt(f, TEXT.renameSub, W / 2, 1024, { px: 15, fam: 'mono', style: '600', col: 'rgba(255,255,255,.72)', align: 'center', a: ramp(t, at(9, 12), at(9, 13)) * out, track: .5 });
+}
+function hudUsage(f, t, th) {                                 // how to tell: Settings › Usage
+  if (t < T.usage || t >= T.recap) return;
+  const out = 1 - ramp(t, T.recap - .08, T.recap);
+  caption(f, t, TEXT.verifyQ, T.usage + .03, at(10, 7.6), 250, { px: 56, col: th.ink, acc: th.acc, hi: ['verified'] });
+  caption(f, t, TEXT.verifyA, at(10, 8), T.recap - .02, 250, { px: 40, fam: 'sans', style: '600', col: th.ink, acc: th.acc, hi: ['Settings', '›', 'Usage'], rate: STEP * .5 });
+  const a = eOutExpo(ramp(t, at(10, 3), at(10, 5))) * out; if (a <= 0) return;
+  const x = 60, y = 826 + (1 - a) * 30, w = W - 120, h = 192;
+  f.save(); f.globalAlpha = a;
+  f.fillStyle = 'rgba(26,23,20,.08)'; rr(f, x + 4, y + 6, w, h, 16); f.fill();
+  f.fillStyle = '#fff'; rr(f, x, y, w, h, 16); f.fill(); f.strokeStyle = 'rgba(26,23,20,.16)'; f.lineWidth = 1; f.stroke();
+  txt(f, 'Settings', x + 24, y + 38, { px: 17, fam: 'sans', style: '500', col: th.mut }); fnt(f, 17, 'sans', '500'); const sw = f.measureText('Settings ').width;
+  txt(f, '›', x + 24 + sw, y + 38, { px: 17, fam: 'sans', style: '500', col: th.mut }); txt(f, 'Usage', x + 24 + sw + 16, y + 38, { px: 17, fam: 'sans', style: '600', col: C.ink });
+  txt(f, 'Weekly limit · all models', x + 24, y + 80, { px: 16, fam: 'sans', style: '500', col: C.ink });
+  txt(f, '38% used', x + w - 24, y + 80, { px: 13, fam: 'mono', style: '600', col: th.mut, align: 'right' });
+  f.fillStyle = 'rgba(26,23,20,.08)'; rr(f, x + 24, y + 92, w - 48, 10, 5); f.fill();
+  const fl = .38 * eInOut(ramp(t, at(10, 6), at(10, 7.5)));
+  if (fl > 0) { f.fillStyle = C.cobalt; rr(f, x + 24, y + 92, Math.max(10, (w - 48) * fl), 10, 5); f.fill(); }
+  f.setLineDash([6, 5]); f.strokeStyle = 'rgba(26,23,20,.35)'; f.lineWidth = 1.2; rr(f, x + 24.5, y + 122.5, w - 49, 48, 10); f.stroke(); f.setLineDash([]);
+  txt(f, 'Current session', x + 44, y + 152, { px: 15, fam: 'sans', style: '500', col: 'rgba(26,23,20,.32)' });
+  txt(f, '—', x + w - 44, y + 152, { px: 15, fam: 'sans', style: '500', col: 'rgba(26,23,20,.32)', align: 'right' });
+  f.restore();
+  const na = ramp(t, at(10, 10), at(10, 11)) * out;
+  if (na > 0) {
+    txt(f, TEXT.verifyNote, x + 2, 1076, { px: 21, fam: 'hand', col: C.coral, a: na });
+    f.save(); f.globalAlpha = na; f.strokeStyle = C.coral; f.lineWidth = 2; f.lineCap = 'round';
+    f.beginPath(); f.moveTo(x + 150, 1050); f.quadraticCurveTo(x + 120, 1030, x + 136, y + 176); f.stroke();
+    f.beginPath(); f.moveTo(x + 128, y + 186); f.lineTo(x + 136, y + 176); f.lineTo(x + 145, y + 185); f.stroke(); f.restore();
+  }
+}
+function hudRecap(f, t, th) {                                 // one word per beat
+  if (t < T.recap || t >= T.drop2) return;
+  const j = Math.min(3, Math.floor((t - T.recap) / BEAT)), tj = T.recap + j * BEAT, k = eOutExpo(ramp(t, tj, tj + .1)), s = TEXT.recap[j];
+  fnt(f, 112, 'sans', '800'); const w = f.measureText(s).width, sc = Math.min(1, 640 / w) * lerp(1.25, 1, k);
+  f.save(); f.translate(W / 2, 290); f.scale(sc, sc); txt(f, s, 0, 0, { px: 112, fam: 'sans', style: '800', col: j === 0 || j === 3 ? th.acc : th.ink, align: 'center', base: 'middle', a: Math.min(1, k * 2) }); f.restore();
+  for (let i = 0; i < 4; i++) { f.fillStyle = i <= j ? th.ink : th.faint; f.beginPath(); f.arc(W / 2 - 33 + i * 22, 384, 5, 0, TAU); f.fill(); }
+  if (j === 2) txt(f, TEXT.recapFoot, W / 2, 1060, { px: 18, fam: 'mono', style: '600', col: th.mut, align: 'center' });
+}
+function hudStar(f, t, st, th) {                              // the compass draws the circle, then twelve rays
+  if (t < T.star || t >= T.end) return;
+  const c = proj([0, 0, 0], st.MB), e = proj([8.4, 0, 0], st.MB), R = Math.hypot(e[0] - c[0], e[1] - c[1]);
+  const p = ramp(t, T.star, at(14, 4)), fade = 1 - ramp(t, at(14, 4), at(14, 7));
+  if (fade > 0 && p > 0) {
+    const a1 = -PI / 2 + p * TAU, ex = c[0] + Math.cos(a1) * R, ey = c[1] + Math.sin(a1) * R;
+    const mx = (c[0] + ex) / 2, my = (c[1] + ey) / 2, nx = -(ey - c[1]) / R, ny = (ex - c[0]) / R, hx = mx + nx * R * .42, hy = my + ny * R * .42;
+    f.save(); f.globalAlpha = fade;
+    f.strokeStyle = th.faint; f.lineWidth = 1.2; f.setLineDash([3, 6]); f.beginPath(); f.arc(c[0], c[1], R + 24, -PI / 2, a1); f.stroke(); f.setLineDash([]);
+    f.strokeStyle = C.ink; f.lineWidth = 3.2; f.lineCap = 'round'; f.beginPath(); f.moveTo(c[0], c[1]); f.lineTo(hx, hy); f.lineTo(ex, ey); f.stroke();
+    f.fillStyle = C.ink; f.beginPath(); f.arc(hx, hy, 7.5, 0, TAU); f.fill(); f.beginPath(); f.arc(c[0], c[1], 3.5, 0, TAU); f.fill();
+    f.fillStyle = C.coral; f.beginPath(); f.arc(ex, ey, 4.5, 0, TAU); f.fill();
+    f.restore();
+  }
+  if (t >= at(14, 4)) { const n = clamp(Math.floor((t - at(14, 4)) / STEP) + 1, 1, 12); txt(f, `drafting ray ${String(n).padStart(2, '0')} / 12`, W / 2, 1060, { px: 16, fam: 'mono', style: '600', col: th.mut, align: 'center', track: 1 }); }
+}
+function hudEnd(f, t, th) {
+  if (t < T.end) return;
+  const a = ramp(t, T.end + .3, T.end + .55), k = eOutExpo(ramp(t, T.end + .3, T.end + .65)), s = lerp(1.25, 1, k);
+  if (a > 0) { f.save(); f.globalAlpha = a; f.translate(W / 2, 800); f.scale(s, s); txt(f, TEXT.title, 0, 0, { px: 160, fam: 'serif', style: '600', col: C.ink, align: 'center', base: 'middle' }); f.restore(); }
+  txt(f, TEXT.plan, W / 2, 904, { px: 26, fam: 'mono', style: '700', col: C.coral, align: 'center', a: ramp(t, T.end + .5, T.end + .7), track: 10 });
+  txt(f, TEXT.tag, W / 2, 966, { px: 40, fam: 'serif', style: 'italic 500', col: C.graphite, align: 'center', a: ramp(t, at(15, 6), at(15, 8)) });
+}
+function hud(f, t, st) {
+  const th = TH(st.cob, st.lid);
+  sheet(f, t, st, th);
+  drawTags(f, t, st, th);
+  const cap = (s, t0, t1, hi, o = {}) => caption(f, t, s, t0, t1, 250, { col: th.ink, acc: th.acc, hi, ...o });
+  cap(TEXT.open, .3, T.scale - .05, ['drawing.']);
+  cap(TEXT.scale, T.scale + .04, T.groove - .05, ['10×.']);
+  cap(TEXT.usage, T.groove + .03, T.week - .05, ['10×']);
+  cap(TEXT.week, T.week + .03, T.clock - .05, ['week.']);
+  cap(TEXT.clock, T.clock + .03, T.build - .06, ['five-hour']);
+  cap(TEXT.build, T.build + .02, T.drop - .02, ['build'], { px: 50, fam: 'sans', style: '800', rate: STEP * .6 });
+  hudStamp(f, t, th); hudKey(f, t, th); hudLid(f, t, th); hudRename(f, t, th); hudUsage(f, t, th); hudRecap(f, t, th);
+  if (t >= T.drop2 && t < T.suck) cap(TEXT.bigger, T.drop2 + .02, T.suck - .02, ['bigger.'], { px: 104, col: '#fff', acc: C.butter, rate: STEP, a: t >= T.build2 ? (Math.floor((t - T.build2) / STEP) % 2 ? .2 : 1) : 1 });
+  hudStar(f, t, st, th); hudEnd(f, t, th);
+  titleBlock(f, t, st, th);
+}
+
+function grid(b, c1, c2) {
+  for (let x = 0; x <= W; x += 40) { b.fillStyle = x % 200 === 0 ? c2 : c1; b.fillRect(x, 0, 1, H); }
+  for (let y = 0; y <= H; y += 40) { b.fillStyle = y % 200 === 0 ? c2 : c1; b.fillRect(0, y, W, 1); }
+}
+function bgWord(b, t) {                                        // a huge outlined word behind the cobalt drops
+  let s = null, t0 = 0;
+  if (t >= T.drop && t < T.lid) { s = 'ULTRA'; t0 = T.drop; } else if (t >= T.drop2 && t < T.star) { s = '10×'; t0 = T.drop2; }
+  if (!s) return;
+  const k = eOutExpo(ramp(t, t0, t0 + .4));
+  fnt(b, 300, 'sans', '800'); const w = b.measureText(s).width, sc = 680 / w * lerp(1.18, 1, k);
+  b.save(); b.translate(W / 2, 690); b.scale(sc, sc); b.textAlign = 'center'; b.textBaseline = 'middle';
+  b.strokeStyle = hexA(C.cobaltT, .42 * k); b.lineWidth = 2.2 / sc; b.strokeText(s, 0, 0);
+  b.restore();
+}
+function paintBg(b, t, st) {
+  if (st.lid) { b.fillStyle = '#0E1B5C'; b.fillRect(0, 0, W, H); grid(b, 'rgba(169,188,255,.06)', 'rgba(169,188,255,.12)'); return; }
+  if (st.cob) {
+    b.fillStyle = C.cobalt; b.fillRect(0, 0, W, H);
+    const gr = b.createRadialGradient(W / 2, 640, 30, W / 2, 640, 780); gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(0,0,40,.12)');
+    b.fillStyle = gr; b.fillRect(0, 0, W, H);
+    grid(b, 'rgba(169,188,255,.13)', 'rgba(169,188,255,.26)'); bgWord(b, t);
+    return;
+  }
+  b.fillStyle = C.paper; b.fillRect(0, 0, W, H);
+  grid(b, 'rgba(221,213,201,.7)', 'rgba(201,192,180,.95)');
+}
+function glowPass(b, src, k) {                                 // bloom from the particle layer only
+  g1.clearRect(0, 0, 360, 640); g1.drawImage(src, 0, 0, 360, 640);
+  g2.clearRect(0, 0, 180, 320); g2.drawImage(G1, 0, 0, 180, 320);
+  g3.clearRect(0, 0, 90, 160); g3.drawImage(G2, 0, 0, 90, 160);
+  b.globalCompositeOperation = 'lighter';
+  b.globalAlpha = .38 * k; b.drawImage(G2, 0, 0, W, H);
+  b.globalAlpha = .5 * k; b.drawImage(G3, 0, 0, W, H);
+  b.globalAlpha = 1; b.globalCompositeOperation = 'source-over';
+}
+/* ════════════════════════════════════════════════════════════
+   7. COMPOSITOR — WebGL post-FX (2D fallback)
+   ════════════════════════════════════════════════════════════ */
+const VS = `attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const FS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;
+uniform sampler2D B,F;
+uniform vec2 R,uShake;
+uniform float uT,uZoom,uRot,uRGB,uGlitch,uFlash,uBlur,uBarrel,uGrain,uVig,uScan,uSat,uFade,uLB;
+float h1(float n){return fract(sin(n)*43758.5453);}
+float h2(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+vec2 mir(vec2 u){return 1.-abs(mod(u,2.)-1.);}
+vec3 S(vec2 u){
+  vec3 b=texture2D(B,mir(u)).rgb;
+  float ins=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);
+  vec4 f=texture2D(F,clamp(u,0.,1.));
+  return mix(b,f.rgb,f.a*ins);
+}
+vec3 SC(vec2 u,vec2 o){return vec3(S(u+o).r,S(u).g,S(u-o).b);}
+void main(){
+  float asp=R.x/R.y;
+  vec2 p=v-.5;p.x*=asp;
+  float c=cos(uRot),s=sin(uRot);p=mat2(c,s,-s,c)*p;p/=uZoom;p+=uShake;p.x/=asp;
+  vec2 uv=p+.5;
+  vec2 d=uv-.5;uv=.5+d*(1.+uBarrel*dot(d,d));
+  if(uGlitch>.001){
+    float tt=floor(uT*24.);float row=floor(uv.y*40.);
+    if(h1(row*1.7+tt*3.1)<uGlitch*.5)uv.x+=(h1(row+tt*7.3)-.5)*.16*uGlitch;
+  }
+  vec2 o=vec2(uRGB/R.x,0.)+(uv-.5)*uRGB*.002;
+  vec3 col;
+  if(uBlur>.01){col=vec3(0.);for(int i=0;i<6;i++){float k=float(i)/5.;col+=SC(.5+(uv-.5)*(1.-uBlur*.1*k),o);}col/=6.;}
+  else col=SC(uv,o);
+  float l=dot(col,vec3(.299,.587,.114));col=mix(vec3(l),col,uSat);
+  col+=uFlash;
+  col*=1.-uScan*.5*(.5+.5*sin(v.y*R.y*3.14159));
+  col+=(h2(v*R+fract(uT*7.)*100.)-.5)*uGrain;
+  float vg=smoothstep(.95,.25,length((v-.5)*vec2(asp*1.2,1.)));col*=mix(1.,vg,uVig*.7);
+  col*=uFade;
+  if(v.y<uLB||v.y>1.-uLB)col=vec3(0.);
+  gl_FragColor=vec4(col,1.);
+}`;
+const UNI = ['B', 'F', 'R', 'uShake', 'uT', 'uZoom', 'uRot', 'uRGB', 'uGlitch', 'uFlash', 'uBlur', 'uBarrel', 'uGrain', 'uVig', 'uScan', 'uSat', 'uFade', 'uLB'];
+const view = document.getElementById('view'); view.width = W; view.height = H;
+const bgC = cvs(W, H), fgC = cvs(W, H);
+const bg = bgC.getContext('2d', { alpha: false }), fg = fgC.getContext('2d');
+let GL = null, ctx2d = null;
+try {
+  const g = view.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: RENDER, powerPreference: 'high-performance' });
+  if (g) {
+    const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(s)); return s; };
+    const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p));
+    g.useProgram(p);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+    const mk = unit => { const tx = g.createTexture(); g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, tx);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); return tx; };
+    const tB = mk(0), tF = mk(1);
+    g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
+    const U2 = {}; UNI.forEach(n => U2[n] = g.getUniformLocation(p, n));
+    g.uniform1i(U2.B, 0); g.uniform1i(U2.F, 1); g.uniform2f(U2.R, W, H); g.viewport(0, 0, W, H);
+    GL = { g, tB, tF, U: U2 };
+  }
+} catch (e) { console.warn('WebGL unavailable, using 2D fallback:', e); GL = null; }
+if (!GL) ctx2d = view.getContext('2d');
+
+const fxDefault = () => ({ zoom: 1, rot: 0, shake: 0, rgb: .4, glitch: 0, flash: 0, blur: 0, barrel: .02, grain: .035, vig: .22, scan: 0, sat: 1, fade: 1, lb: 0, sx: 0, sy: 0 });
+function globalFx(t, fx, st) {
+  const cob = st.cob;
+  if (cob) { fx.rgb = st.lid ? .7 : 1.4; fx.scan = .03; fx.vig = .45; fx.grain = .045; fx.barrel = .035; }
+  fx.zoom += env(VE.kick, t, .1) * (cob ? .03 : .01);
+  fx.rgb += env(VE.clap, t, .08) * (st.lid ? .8 : cob ? 3 : 1);
+  const c = env(VE.cut, t + .01, .06); fx.glitch += c * (cob ? .25 : .08); fx.rgb += c * (cob ? 5 : 2);
+  const sp = env(VE.stamp, t, .12); fx.zoom += sp * .06; fx.shake += sp * .012; fx.flash -= sp * .12;
+  const bf = env(VE.boom, t, .09), be = env(VE.boom, t, .45); fx.flash += bf * .45; fx.blur += bf * .5; fx.rgb += bf * 10 + be * 2; fx.shake += bf * .012 + be * .003;
+  const lf = env(VE.lid, t, .1); fx.flash -= lf * .35; fx.shake += lf * .02;
+  const kp = env(VE.key, t, .07); fx.zoom += kp * .03; fx.shake += kp * .006;
+  if (t >= T.build && t < T.drop) { const k = ramp(t, T.build, T.drop); fx.zoom *= 1 + .08 * k * k; fx.rgb += 2 * k; }
+  if (t >= T.build2 && t < T.star) { const k = ramp(t, T.build2, T.star); fx.zoom *= 1 + .08 * k * k; fx.rgb += 3 * k; fx.glitch += k * k * .12; }
+  if ((t >= at(5, 15) && t < T.drop) || (t >= at(13, 15) && t < T.star)) fx.sat = 0;
+  fx.fade = 1 - ramp(t, DUR - .45, DUR);
+  if (REDUCE) { fx.flash = clamp(fx.flash, -.12, .12); fx.glitch *= .4; fx.shake *= .5; fx.rgb = Math.min(fx.rgb, 4); }
+  const fr = Math.floor(t * 60); fx.sx = (rnd(fr * 1.31) - .5) * 2 * fx.shake; fx.sy = (rnd(fr * 2.77) - .5) * 2 * fx.shake;
+}
+function resetCtx(g) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.setLineDash([]); g.lineCap = 'butt'; g.lineJoin = 'miter'; }
+function render(t) {
+  t = clamp(t, 0, DUR - 1e-4);
+  resetCtx(bg); resetCtx(fg); fg.clearRect(0, 0, W, H);
+  const fx = fxDefault(), st = draw3D(t);
+  paintBg(bg, t, st);
+  bg.globalCompositeOperation = st.cob ? 'lighter' : 'source-over'; bg.drawImage(TC, 0, 0); bg.globalCompositeOperation = 'source-over';
+  if (st.cob) glowPass(bg, TC, st.lid ? .6 : 1);
+  resetCtx(fg); hud(fg, t, st);
+  globalFx(t, fx, st);
+  if (GL) {
+    const { g, tB, tF, U } = GL;
+    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tB); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, bgC);
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tF); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, fgC);
+    g.uniform1f(U.uT, t); g.uniform1f(U.uZoom, fx.zoom); g.uniform1f(U.uRot, fx.rot); g.uniform2f(U.uShake, fx.sx, fx.sy);
+    g.uniform1f(U.uRGB, fx.rgb); g.uniform1f(U.uGlitch, clamp(fx.glitch)); g.uniform1f(U.uFlash, fx.flash); g.uniform1f(U.uBlur, fx.blur);
+    g.uniform1f(U.uBarrel, fx.barrel); g.uniform1f(U.uGrain, fx.grain); g.uniform1f(U.uVig, fx.vig); g.uniform1f(U.uScan, fx.scan);
+    g.uniform1f(U.uSat, fx.sat); g.uniform1f(U.uFade, fx.fade); g.uniform1f(U.uLB, fx.lb);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  } else {
+    const c = ctx2d; resetCtx(c); c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    c.translate(W / 2 + fx.sx * H, H / 2 - fx.sy * H); c.rotate(fx.rot); c.scale(fx.zoom, fx.zoom); c.translate(-W / 2, -H / 2);
+    c.drawImage(bgC, 0, 0); c.drawImage(fgC, 0, 0); resetCtx(c);
+    if (fx.flash > 0) { c.fillStyle = `rgba(255,255,255,${clamp(fx.flash)})`; c.fillRect(0, 0, W, H); }
+    else if (fx.flash < 0) { c.fillStyle = `rgba(0,0,0,${clamp(-fx.flash)})`; c.fillRect(0, 0, W, H); }
+    if (fx.fade < 1) { c.fillStyle = `rgba(0,0,0,${1 - fx.fade})`; c.fillRect(0, 0, W, H); }
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   8. PLAYBACK / UI / EXPORT
+   ════════════════════════════════════════════════════════════ */
+async function loadFonts() {
+  if (!document.fonts) return;
+  const list = ['italic 500 100px Fraunces', 'italic 600 100px Fraunces', '600 100px Fraunces', '400 30px "Geist Mono"', '600 30px "Geist Mono"', '700 30px "Geist Mono"', '500 30px Geist', '600 30px Geist', '800 30px Geist', '400 30px "Architects Daughter"'];
+  try { await Promise.race([Promise.all(list.map(s => document.fonts.load(s, 'Claude ULTRA Max 20x 0123456789 ×›·“’”'))), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
+}
+function b64(ab) { const u = new Uint8Array(ab); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const nextFrame = () => new Promise(r => setTimeout(r, 0));
+let audioBuf = null;
+const fontsReady = loadFonts();
+const STATS = () => ({ particles: N, forms: Object.keys(FORM).length, segments: SEGS.length, lines: Object.values(LINES).reduce((s, l) => s + l.geometry.attributes.position.count / 2, 0), calls: R3.info.render.calls, fonts: ['Fraunces', 'Geist', 'Geist Mono', 'Architects Daughter'].map(f => f + ':' + document.fonts.check(`30px "${f}"`)).join(' ') });
+
+if (RENDER) {
+  document.documentElement.classList.add('render');
+  view.style.width = W + 'px'; view.style.height = H + 'px';
+  window.EDIT = {
+    DUR, W, H,
+    ready: (async () => { await fontsReady; prep3D(); audioBuf = await renderAudio(SONG); return true; })(),
+    wav: () => b64(encodeWav(audioBuf)),
+    frame: (t, q = .92) => { render(t); return view.toDataURL('image/jpeg', q); },
+    stats: () => STATS(),
+  };
+  return;
+}
+
+const $ = id => document.getElementById(id);
+$('mark').innerHTML = '<g stroke="#D97757" stroke-width="2.3" stroke-linecap="round">' + Array.from({ length: 12 }, (_, k) => { const a = (k * 30 + 15) * PI / 180, L = k % 2 ? 8.6 : 10.4; return `<line x1="${(Math.cos(a) * 2).toFixed(2)}" y1="${(Math.sin(a) * 2).toFixed(2)}" x2="${(Math.cos(a) * L).toFixed(2)}" y2="${(Math.sin(a) * L).toFixed(2)}"/>`; }).join('') + '</g>';
+const amb = $('ambient').getContext('2d');
+let actx = null, out = null, recDest = null, src = null, t0 = 0, offset = 0, playing = false, recorder = null, dirty = true, lastAmb = 0;
+const reduceBox = $('reduce'); reduceBox.checked = REDUCE;
+reduceBox.onchange = () => { REDUCE = reduceBox.checked; dirty = true; };
+function toast(msg, ms = 2600) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), ms); }
+async function ensureCtx() {
+  if (!actx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC({ latencyHint: 'interactive' });
+    out = actx.createGain(); out.connect(actx.destination);
+    if (actx.createMediaStreamDestination) { recDest = actx.createMediaStreamDestination(); out.connect(recDest); }
+  }
+  if (actx.state === 'suspended') await actx.resume();
+}
+const rawTime = () => actx.currentTime - t0;
+function songTime() { if (!playing) return offset; return clamp(rawTime() - (actx.outputLatency || actx.baseLatency || 0), 0, DUR); }
+function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
+function play(from = offset) {
+  if (from >= DUR - .05) from = 0;
+  stopSrc(); src = actx.createBufferSource(); src.buffer = audioBuf; src.connect(out); src.start(0, from);
+  t0 = actx.currentTime - from; offset = from; playing = true; setIcon(); showCtl();
+}
+function pause() { if (!playing) return; offset = clamp(rawTime(), 0, DUR); stopSrc(); playing = false; setIcon(); showCtl(); dirty = true; }
+function seek(x) { offset = clamp(x, 0, DUR); if (playing) play(offset); else dirty = true; }
+function onEnd() {
+  playing = false; stopSrc(); offset = DUR; setIcon(); dirty = true;
+  if (recorder) { const r = recorder; recorder = null; setTimeout(() => r.state !== 'inactive' && r.stop(), 250); }
+  $('playlbl').textContent = '↻  WATCH AGAIN'; $('start').classList.remove('gone'); $('ctl').classList.add('hide');
+}
+function setIcon() { $('icoPlay').innerHTML = playing ? '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>' : '<path d="M7 4.5v15l12-7.5z"/>'; }
+const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let hideT = 0;
+function showCtl() { const c = $('ctl'); if (!$('start').classList.contains('gone')) return; c.classList.remove('hide'); clearTimeout(hideT); if (playing) hideT = setTimeout(() => !recorder && c.classList.add('hide'), 2400); }
+addEventListener('pointermove', showCtl); addEventListener('pointerdown', showCtl);
+[['sheet', 0, 1], ['10×', T.scale], ['weekly', T.week], ['5h', T.clock], ['build', T.drop, 1], ['lid', T.lid], ['rename', T.rename, 1], ['usage', T.usage], ['drop 2', T.drop2, 1], ['claude', T.star]].forEach(([n, s, label]) => {
+  const p = (s / DUR * 100).toFixed(2) + '%';
+  $('marks').insertAdjacentHTML('beforeend', `<i style="left:${p}" title="${n}"></i>` + (label ? `<b style="left:${p}">${n}</b>` : ''));
+});
+const bar = $('bar');
+const scrub = e => { const r = bar.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width) * DUR); };
+bar.addEventListener('pointerdown', e => { if (recorder) return; bar.setPointerCapture(e.pointerId); scrub(e); bar.onpointermove = scrub; });
+bar.addEventListener('pointerup', () => { bar.onpointermove = null; });
+async function start() { if (!audioBuf) return; await ensureCtx(); $('start').classList.add('gone'); play(offset >= DUR - .05 ? 0 : offset); }
+$('play').onclick = start;
+$('bPlay').onclick = () => { if (recorder) return; playing ? pause() : play(); };
+$('bRestart').onclick = () => { if (recorder) return; seek(0); if (!playing) play(0); };
+$('bFull').onclick = () => { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen || (() => {})).call(d.documentElement); };
+$('bWav').onclick = () => { if (!audioBuf) return; download(new Blob([encodeWav(audioBuf)], { type: 'audio/wav' }), 'claude-ultra-plan-beat.wav'); toast('beat downloaded ♪'); };
+$('bRec').onclick = async () => {
+  if (recorder) return;
+  if (!window.MediaRecorder || !view.captureStream || !recDest) { toast('video export isn\'t supported in this browser — try Chrome'); return; }
+  await ensureCtx();
+  const stream = new MediaStream([...view.captureStream(30).getVideoTracks(), ...recDest.stream.getAudioTracks()]);
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  const mime = types.find(m => MediaRecorder.isTypeSupported(m)) || '';
+  const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 10e6 } : {});
+  const chunks = [];
+  rec.ondataavailable = e => e.data && e.data.size && chunks.push(e.data);
+  rec.onstop = () => {
+    $('bRec').classList.remove('on'); $('bRec').textContent = '● REC';
+    const type = rec.mimeType || mime || 'video/webm';
+    download(new Blob(chunks, { type }), 'claude-ultra-plan.' + (type.includes('mp4') ? 'mp4' : 'webm'));
+    toast('exported ✦ check your downloads');
+  };
+  recorder = rec; rec.start(250);
+  $('bRec').classList.add('on'); $('bRec').textContent = '● RECORDING';
+  toast('recording one full play-through — keep this tab open', 3200);
+  play(0);
+};
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
+addEventListener('keydown', e => {
+  if (!audioBuf || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); if (!$('start').classList.contains('gone')) start(); else if (!recorder) (playing ? pause() : play()); }
+  else if (e.key === 'f' || e.key === 'F') $('bFull').click();
+  else if ((e.key === 'r' || e.key === 'R') && !recorder) $('bRestart').click();
+  else if (e.key === 'ArrowRight' && !recorder) seek(songTime() + BAR);
+  else if (e.key === 'ArrowLeft' && !recorder) seek(songTime() - BAR);
+});
+addEventListener('message', e => { if (e.data === 'pause') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !recorder) pause(); });
+
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (playing && rawTime() >= DUR) onEnd();
+  if (!playing && !dirty) return;
+  const t = songTime();
+  render(t); dirty = false;
+  if (now - lastAmb > 66) { amb.drawImage(view, 0, 0, 72, 128); lastAmb = now; }
+  $('fill').style.width = (t / DUR * 100) + '%';
+  $('time').textContent = `${fmtT(t)} / ${fmtT(DUR)}`;
+}
+(async () => {
+  await fontsReady;
+  $('playlbl').textContent = 'DRAFTING 32,768 POINTS…'; await nextFrame();
+  prep3D();
+  offset = at(6, 6); render(offset); amb.drawImage(view, 0, 0, 72, 128);
+  requestAnimationFrame(loop);
+  try {
+    audioBuf = await renderAudio(SONG, p => { $('playlbl').textContent = `COOKING THE BEAT… ${Math.round(p * 100)}%`; $('prog').style.width = (p * 100) + '%'; });
+    offset = 0; $('prog').style.width = '0'; $('play').disabled = false; $('playlbl').textContent = '▶  PLAY THE EDIT';
+  } catch (e) { console.error(e); $('playlbl').textContent = 'AUDIO FAILED — TRY CHROME'; }
+})();
+})();
+</script>
+</body>
+</html>
