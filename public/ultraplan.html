@@ -160,7 +160,7 @@ const TEXT = {
 // woodblock ticks for the clock bar, a rubber stamp for NONE, a "closed laptop" bar (drums, bass and
 // piano low-passed while the marimba keeps going), and twelve bell notes, one per ray of the asterisk.
 // Dm9 · Bbmaj9 | F · C/E · Dm7 · Bbmaj9→Csus | Bb · F/A · Dm · C (IV–I6–vi–V) | Bb · C | Bb · Gm7→C7 | F
-const CH = ['Dm9', 'Bb9', 'F', 'CE', 'Dm7', 'Bb9', 'Bb', 'FA', 'Dm', 'C', 'Bb', 'C', 'Bb', 'Gm7', 'Ffin', 'Fmaj9'];
+const CH = ['Dm9', 'Bb9', 'F', 'CE', 'Dm7', 'Bb9', 'Bb', 'FA', 'Dm', 'C', 'Bb', 'C', 'Bb', 'Gm7', 'Ffin', 'F69'];
 const CHD = {   // r = bass root · lh / rh = the piano's hands · mar = four chord tones for the marimba
   Dm9: { r: 38, lh: [38, 45], rh: [57, 60, 64, 65], mar: [69, 72, 74, 76] },
   Bb9: { r: 34, lh: [34, 41], rh: [57, 60, 62, 65], mar: [69, 72, 74, 77] },
@@ -175,7 +175,7 @@ const CHD = {   // r = bass root · lh / rh = the piano's hands · mar = four ch
   C7: { r: 36, lh: [36, 48], rh: [58, 64, 67, 72], mar: [72, 76, 79, 82] },
   Gm7: { r: 31, lh: [31, 43], rh: [62, 65, 67, 70], mar: [74, 77, 79, 82] },
   Ffin: { r: 29, lh: [29, 41, 48], rh: [57, 60, 65, 67, 72, 77], mar: [77, 81, 84, 89] },
-  Fmaj9: { r: 41, lh: [41, 48], rh: [57, 60, 64, 67], mar: [72, 76, 79, 84] },
+  F69: { r: 41, lh: [41, 48], rh: [57, 60, 62, 67], mar: [72, 74, 79, 84] },   // F6/9: every note sits inside the bells' F pentatonic
 };
 const STAB = [[0, 2.4, 1], [3, 1.4, .78], [6, 2.4, .88], [10, 1.4, .8], [12, 3.4, .9]];   // [16th, length, accent]: the house-piano rhythm
 const OFF = [[2, 1.6], [6, 1.6], [10, 1.6], [14, 1.6, 12]];                                // offbeat bass, an octave pop on the last
@@ -210,7 +210,7 @@ function buildScore() {
     drums(bar, { oh: true, hat: true, upto, sv: .7 });
     bass(bar, OFF.filter(([s]) => s < upto), ch);
     if (o.hit) chord(bar, 0, 1, 2.4, { ch, lh: true, oct: o.oct });
-    STAB.filter(([s]) => s < upto && !(o.hit && s === 0)).forEach(([s, len, a]) => chord(bar, s, (o.pv ?? .86) * a, len, { ch, lh: false, oct: o.oct }));
+    STAB.filter(([s]) => s < upto && !(o.hit && s === 0)).forEach(([s, len, a]) => chord(bar, s, (o.pv ?? .86) * a, Math.min(len, upto - s - .3), { ch, lh: false, oct: o.oct }));   // the damper falls before a stop
     const [o0, o1] = o.ost || [0, upto]; ostinato(bar, o.mv ?? .34, o0, o1, ch);
     pad(at(bar), at(bar, upto), ch, .8, [1800, 2800]);
   };
@@ -303,9 +303,9 @@ function buildScore() {
   E.scrape.push({ t: T.star, v: .7 });
   [65, 67, 69, 72, 74, 77, 79, 81, 84, 86, 89, 91].forEach((m, i) => pen(14, 4 + i, m, .5 + i * .02, 'bell'));
   pad(at(14), at(15), 'Ffin', 1, [3200, 1400]);
-  // bar 16 · resolve on a soft Fmaj9, and the pen signs
-  chord(15, 0, .5, 16, { ch: 'Fmaj9', felt: true, roll: true });
-  pad(at(15), DUR, 'Fmaj9', .8, [1400, 800]);
+  // bar 16 · resolve on a soft F6/9, and the pen signs
+  chord(15, 0, .65, 16, { ch: 'F69', felt: true, roll: true });
+  pad(at(15), DUR, 'F69', .8, [1400, 800]);
   E.tap.push({ t: at(15, 8), v: .9 }); E.pencil.push({ t: at(15, 8) + .03, len: .42, v: .45, seed: 15 });
   for (const k in E) E[k].sort((a, b) => (a.t ?? a.t0) - (b.t ?? b.t0));
   return E;
@@ -375,7 +375,7 @@ function synthPiano(m, vel, len, felt) {
 }
 // one piano note into a stereo pair: held for its length, then the damper (exponential, 7 time constants)
 function mixPiano(L, R, smp, e) {
-  const { hold, rel } = pianoEnv(e.m, e.len), p = (clamp((e.m - 60) / 40, -1, 1) + 1) * PI / 4, g = Math.pow(e.v / pianoTV(e.v), 1.15) * Math.SQRT2;
+  const { hold, rel } = pianoEnv(e.m, e.len), p = (clamp((e.m - 60) / 40, -1, 1) * clamp((e.m - 33) / 24) + 1) * PI / 4, g = Math.pow(e.v / pianoTV(e.v), 1.15) * Math.SQRT2;
   const gl = g * Math.cos(p), gr = g * Math.sin(p), o = Math.round(e.t * SR), h = Math.round(hold * SR), kr = Math.exp(-1 / (rel * SR));
   const n = Math.min(smp.length, Math.round((hold + rel * 7) * SR), L.length - o);
   let env = 1;
@@ -384,9 +384,9 @@ function mixPiano(L, R, smp, e) {
 // Marimba (bar modes 1 : 4 : 9.9, a resonator under the fundamental) and a celesta-like bell for the asterisk's rays.
 function synthMallet(m, vel, kind) {
   const f0 = hzm(m), bell = kind === 'bell', dk = Math.pow(2, -(m - 72) / 24);
-  const P = bell ? [[1, 1, 2.2], [2, .22, 1.3], [2.76, .38, .6], [5.4, .2, .25], [8.93, .09, .1], [13.3, .04, .05]]
+  const P = bell ? [[1, 1, 1.4], [2, .22, 1.3], [2.76, .38, .6], [5.4, .2, .25], [8.93, .09, .1], [13.3, .04, .05]]
     : [[1, 1, .5], [3.98, .3, .1], [9.9, .1, .035]];
-  const L = Math.min(bell ? 6 : 2.5, (bell ? 2.2 : .55) * dk * 5), a = new Float64Array(Math.ceil(L * SR)), r = mulberry32(m * 31 + (bell ? 7 : 3));
+  const L = Math.min(bell ? 6 : 2.5, (bell ? 1.4 : .55) * dk * 5), a = new Float64Array(Math.ceil(L * SR)), r = mulberry32(m * 31 + (bell ? 7 : 3));
   P.forEach(([ratio, amp, tau], j) => partial(a, f0 * ratio, amp * (j ? .35 + .65 * vel : 1), tau * dk, 0, 1, r() * TAU));
   const cn = Math.round(.004 * SR), cl = new Float64Array(cn); for (let i = 0; i < cn; i++) cl[i] = (r() * 2 - 1) * Math.exp(-i / (.0008 * SR));
   filt(cl, biq('bp', bell ? 5200 : 2400, 1)); for (let i = 0; i < cn; i++) a[i] += cl[i] * .12 * vel;
@@ -399,7 +399,7 @@ function synthKick() {                         // 909-ish: a pitch-swept sine, a
   const n = Math.round(.5 * SR), o = new Float32Array(n), r = mulberry32(99); let ph = 0;
   for (let i = 0; i < n; i++) {
     const t = i / SR, f = 47 + 125 * Math.exp(-t / .03) + 22 * Math.exp(-t / .16); ph += TAU * f / SR;
-    const amp = Math.min(1, t / .0006) * Math.exp(-t / .26) * (t > .3 ? Math.exp(-(t - .3) / .04) : 1);
+    const amp = Math.min(1, t / .0006) * Math.exp(-t / .13) * (t > .19 ? Math.exp(-(t - .19) / .025) : 1);   // short tail: out of the offbeat bass's way
     const s = Math.sin(ph) * amp + (r() * 2 - 1) * Math.exp(-t / .0018) * .25 + Math.sin(TAU * 2900 * t) * Math.exp(-t / .0035) * .16;
     o[i] = Math.tanh(s * 1.7) / Math.tanh(1.7);
   }
@@ -513,7 +513,25 @@ async function subMix(OAC, sr, len, build, onProg) {
 }
 async function renderAudio(E, onProg) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const LEN = Math.ceil(DUR * SR), LO = 22050, prog = p => onProg && onProg(p), breathe = () => new Promise(r => setTimeout(r, 0));
+  const LEN = Math.ceil(DUR * SR), LO = 22050, prog = p => onProg && onProg(p), yc = new MessageChannel(), breathe = () => new Promise(r => { yc.port1.onmessage = () => r(); yc.port2.postMessage(0); });   // a message-task yield: not throttled in a hidden tab
+  // 0) the pads start rendering now, one small context per chord (8 at a time), on the audio threads while JS synthesizes the piano
+  const padLR = (async () => {
+    const out = [new Float32Array(Math.ceil(DUR * LO)), new Float32Array(Math.ceil(DUR * LO))];
+    const one = async e => {               // soft string pad: 4 detuned saws a note split left/right, a slow attack, a low-pass that opens or closes
+      const d = e.t1 - e.t0, c = new OAC(2, Math.ceil((d + .45) * LO), LO), lv = .045 * e.v, att = Math.min(.35, d * .4), mg = c.createChannelMerger(2); mg.connect(c.destination);
+      [[-11, -4, 0], [5, 12, 1]].forEach(([d1, d2, ch]) => {
+        const lp = c.createBiquadFilter(), g = c.createGain(); lp.type = 'lowpass'; lp.Q.value = .6;
+        lp.frequency.setValueAtTime(e.lp[0], 0); lp.frequency.exponentialRampToValueAtTime(e.lp[1], d);
+        g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(lv, att); g.gain.setValueAtTime(lv, d - .05); g.gain.linearRampToValueAtTime(0, d + .4);
+        for (const m of e.notes) for (const det of [d1, d2]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hzm(m); o.detune.value = det; o.connect(lp); o.start(0); o.stop(d + .45); }
+        lp.connect(g).connect(mg, 0, ch);
+      });
+      const b = await c.startRendering(), o0 = Math.round(e.t0 * LO);
+      for (let ch = 0; ch < 2; ch++) { const x = b.getChannelData(ch), y = out[ch], n = Math.min(x.length, y.length - o0); for (let i = 0; i < n; i++) y[o0 + i] += x[i]; }
+    };
+    for (let i = 0; i < E.pad.length; i += 8) await Promise.all(E.pad.slice(i, i + 8).map(one));
+    return out;
+  })();
   // 1) the kit. WebAudio one-shots render 8 at a time; the additive voices are computed in JS, yielding so the progress bar moves
   const kit = {}, jobs = [], J = (k, len, fn) => { if (!jobs.some(j => j[0] === k)) jobs.push([k, len, fn]); };
   J('clap', .3, VOICE.clap); J('snare', .22, VOICE.snare); J('rim', .05, VOICE.rim); J('hat', .06, VOICE.hat); J('ohat', .34, VOICE.ohat); J('shaker', .07, VOICE.shaker);
@@ -535,7 +553,7 @@ async function renderAudio(E, onProg) {
   const st = { kick: mono(), drums: mono(), bass: mono(), pnL: mono(), pnR: mono(), hatL: mono(), hatR: mono(), malL: mono(), malR: mono(), bell: mono(), fx: mono(), tap: mono(), send: mono(), dIn: mono(), dL: mono(), dR: mono() };
   const pan = (L, R, smp, t, v, p) => { const a = (clamp(p, -1, 1) + 1) * PI / 4; mixIn(L, smp, t, v * Math.cos(a) * Math.SQRT2); mixIn(R, smp, t, v * Math.sin(a) * Math.SQRT2); };
   E.kick.forEach(e => mixIn(st.kick, kit.kick, e.t, e.v));
-  E.clap.forEach(e => mixIn(st.drums, kit.clap, e.t, e.v * 2));
+  E.clap.forEach(e => mixIn(st.drums, kit.clap, e.t, e.v * 3.2));
   E.snare.forEach(e => mixIn(st.drums, kit.snare, e.t, e.v * 1.2));
   E.crash.forEach(e => mixIn(st.drums, kit.crash, e.t, e.v * .42));
   E.impact.forEach(e => mixIn(st.drums, kit.impact, e.t, e.v * .8));
@@ -562,43 +580,38 @@ async function renderAudio(E, onProg) {
   await breathe(); prog(.42);
   // sidechain pump from every real kick: the bass breathes hard, the piano a little
   { const pump = new Float32Array(LEN).fill(1), n = Math.round(.2 * SR);
-    for (const e of E.kick) { if (e.v < .5) continue; const i0 = Math.round(e.t * SR); for (let i = 0; i < n && i0 + i < LEN; i++) { const x = 1 - i / n, g = 1 - .8 * x * x; if (g < pump[i0 + i]) pump[i0 + i] = g; } }
+    for (const e of E.kick) { if (e.v < .5) continue; const i0 = Math.round(e.t * SR), A = Math.round(.003 * SR); for (let i = 0; i < n && i0 + i < LEN; i++) { const x = 1 - i / n, g = Math.max(1 - .8 * x * x, 1 - .8 * i / A); if (g < pump[i0 + i]) pump[i0 + i] = g; } }   // 3 ms attack: no click
     for (let i = 0; i < LEN; i++) { const p = pump[i]; st.bass[i] *= p; const q = 1 - .22 * (1 - p); st.pnL[i] *= q; st.pnR[i] *= q; } }
   // 3/16 ping-pong on the marimba (plus a little piano)
   for (let i = 0; i < LEN; i++) st.dIn[i] += (st.pnL[i] + st.pnR[i]) * .05;
   { const D = Math.round(3 * STEP * SR), k = .3; let lL = 0, lR = 0;
     for (let i = D; i < LEN; i++) { lL += (st.dIn[i - D] * .5 + st.dR[i - D] * .38 - lL) * k; st.dL[i] = lL; lR += (st.dL[i - D] * .9 - lR) * k; st.dR[i] = lR; } }
-  for (let i = 0; i < LEN; i++) st.send[i] = st.drums[i] * .1 + (st.pnL[i] + st.pnR[i]) * .16 + (st.malL[i] + st.malR[i]) * .14 + st.bell[i] * .5 + st.fx[i] * .15 + st.tap[i] * .2;
+  for (let i = 0; i < LEN; i++) st.send[i] = st.drums[i] * .1 + (st.pnL[i] + st.pnR[i]) * .16 + (st.malL[i] + st.malR[i]) * .14 + st.bell[i] * .25 + st.fx[i] * .15 + st.tap[i] * .2;
   const stemBuf = (ac, chs, sr = SR) => { const b = ac.createBuffer(chs.length, chs[0].length, sr); chs.forEach((d, i) => b.getChannelData(i).set(d)); return b; };
   await breathe(); prog(.46);
 
-  // 3) heavy layers in parallel: the pads + risers, and the reverb
-  const pPad = subMix(OAC, LO, DUR, ({ ac, duckL, duckR, master, revIn, send, noise }) => {
-    for (const e of E.pad) {               // soft string pad: 4 detuned saws a note split left/right, a slow attack, a low-pass that opens or closes
-      const lv = .045 * e.v, att = Math.min(.35, (e.t1 - e.t0) * .4);
-      [[-11, -4, duckL], [5, 12, duckR]].forEach(([d1, d2, out]) => {
-        const lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.Q.value = .6;
-        lp.frequency.setValueAtTime(e.lp[0], e.t0); lp.frequency.exponentialRampToValueAtTime(e.lp[1], e.t1);
-        g.gain.setValueAtTime(0, e.t0); g.gain.linearRampToValueAtTime(lv, e.t0 + att); g.gain.setValueAtTime(lv, e.t1 - .05); g.gain.linearRampToValueAtTime(0, e.t1 + .4);
-        for (const m of e.notes) for (const det of [d1, d2]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hzm(m); o.detune.value = det; o.connect(lp); o.start(e.t0); o.stop(e.t1 + .45); }
-        lp.connect(g).connect(out); send(g, .7);
-      });
-    }
-    for (const e of E.riser) {
-      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
-      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(400, e.t0); bp.frequency.exponentialRampToValueAtTime(8500, e.t1);
-      const g = ac.createGain(); g.gain.setValueAtTime(.001, e.t0); g.gain.exponentialRampToValueAtTime(.26, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
-      s.connect(bp).connect(g).connect(master); s.start(e.t0); s.stop(e.t1 + .02); send(g, .4);
-    }
-    for (const e of E.rcrash) {            // reversed cymbal: high-passed noise swelling into the hit
-      const s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
-      const g = ac.createGain(); g.gain.setValueAtTime(.001, e.t0); g.gain.exponentialRampToValueAtTime(.3, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
-      s.connect(hp).connect(g).connect(master); s.start(e.t0); s.stop(e.t1 + .02); send(g, .5);
-    }
+  // 3) heavy layers in parallel: the pads + impact tails, the risers at full rate, and the reverb
+  const pads = await padLR;
+  const pPad = subMix(OAC, LO, DUR, ({ ac, duckL, duckR, revIn, send, noise }) => {
+    { const s = ac.createBufferSource(), sp = ac.createChannelSplitter(2); s.buffer = stemBuf(ac, pads, LO); s.connect(sp); sp.connect(duckL, 0); sp.connect(duckR, 1); send(s, 1.4); s.start(0); }   // revIn sums to .5(L+R)
     for (const e of E.impact) vNoise(ac, noise, e.t, 1.5, .4 * e.v, 'lowpass', 600, .7, revIn);
   }, p => prog(.46 + .3 * p));
+  const pAir = subMix(OAC, SR, DUR, ({ ac, master, send, noise }) => {   // full rate: these live above 8 kHz
+    const at0 = t => Math.round(t * ac.sampleRate) / ac.sampleRate;      // start on a frame, so the noise is not interpolated
+    for (const e of E.riser) {
+      const t0 = at0(e.t0), s = ac.createBufferSource(); s.buffer = noise; s.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(400, t0); bp.frequency.exponentialRampToValueAtTime(8500, e.t1);
+      const g = ac.createGain(); g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.26, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
+      s.connect(bp).connect(g).connect(master); s.start(t0); s.stop(e.t1 + .02); send(g, .4);
+    }
+    for (const e of E.rcrash) {            // reversed cymbal: high-passed noise swelling into the hit
+      const t0 = at0(e.t0), s = ac.createBufferSource(); s.buffer = noise; s.loop = true; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
+      const g = ac.createGain(); g.gain.setValueAtTime(.001, t0); g.gain.exponentialRampToValueAtTime(.3, e.t1 - .01); g.gain.linearRampToValueAtTime(0, e.t1);
+      s.connect(hp).connect(g).connect(master); s.start(t0); s.stop(e.t1 + .02); send(g, .5);
+    }
+  });
   const pVerb = subMix(OAC, LO, DUR, ({ ac, revIn }) => { const s = ac.createBufferSource(); s.buffer = stemBuf(ac, [st.send]); s.connect(revIn); s.start(0); });
-  const subs = await Promise.all([pPad, pVerb]);
+  const subs = await Promise.all([pPad, pAir, pVerb]);
 
   // 4) main mix
   const ac = new OAC(2, LEN, SR);
@@ -647,7 +660,7 @@ async function renderAudio(E, onProg) {
   prog(1);
   let pk = 1e-6;
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; } }
-  const g = .97 / pk, fadeN = Math.floor(SR * .5);
+  const g = .89 / pk, fadeN = Math.floor(SR * .5);
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c), n = d.length; for (let i = 0; i < n; i++) d[i] *= g; for (let i = 0; i < fadeN; i++) d[n - 1 - i] *= i / fadeN; }
   return buf;
 }
