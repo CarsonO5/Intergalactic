@@ -64,6 +64,12 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13
 #main{flex:1;overflow:hidden;position:relative;}
 .view{display:none;height:100%;overflow-y:auto;position:absolute;inset:0;}
 .view.on{display:block;}
+.edpick{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:3px;padding:3px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;border-radius:999px;background:rgba(6,6,12,.72);border:1px solid var(--border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.75;transition:opacity .2s;}
+.edpick:hover,.edpick:focus-within{opacity:1;}
+.edpick::-webkit-scrollbar{display:none;}
+.edpick button{font-family:var(--font);font-size:10.5px;font-weight:700;letter-spacing:1.5px;padding:6px 12px;border-radius:999px;border:0;background:none;color:rgba(226,232,240,.6);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;}
+.edpick button:hover{color:var(--text);}
+.edpick button.on{background:#ECE8E1;color:#050507;}
 #v-home{display:none;overflow:hidden;}.v-home-flex{display:flex;height:100%;}
 
 /* HOME */
@@ -356,6 +362,7 @@ function proxyUrl(url) {
       <a class="sbl" onclick="sv('browser')" data-v="browser"><i class="fas fa-globe"></i><span>Browser</span></a>
       <a class="sbl" onclick="sv('movies')" data-v="movies"><i class="fas fa-film"></i><span>Movies</span></a>
       <a class="sbl" onclick="sv('music')" data-v="music"><i class="fas fa-music"></i><span>Music</span></a>
+      <a class="sbl" onclick="sv('edit')" data-v="edit"><i class="fas fa-wand-magic-sparkles"></i><span>Claude Edit</span></a>
     </nav>
     <div class="sb-bot">
       <a class="sbl" onclick="sv('linkfinder')" data-v="linkfinder"><i class="fas fa-search"></i><span>Link Finder</span></a>
@@ -513,6 +520,18 @@ function proxyUrl(url) {
           <iframe id="mvframe" allowfullscreen></iframe>
         </div>
       </div>
+    </div>
+
+    <!-- CLAUDE EDITS (loaded on first open; the picker swaps between them) -->
+    <div id="v-edit" class="view" style="overflow:hidden;background:#000;">
+      <div class="edpick" role="group" aria-label="Choose an edit">
+        <button class="on" data-src="/edit.html" data-title="Claude larp edit" aria-pressed="true">01 · LARP</button>
+        <button data-src="/numbers.html" data-title="Claude by the numbers" aria-pressed="false">02 · BY THE NUMBERS</button>
+        <button data-src="/core.html" data-title="Claude same core" aria-pressed="false">03 · SAME CORE</button>
+        <button data-src="/context.html" data-title="Claude full context" aria-pressed="false">04 · FULL CONTEXT</button>
+        <button data-src="/ultraplan.html" data-title="Claude ultra plan" aria-pressed="false">05 · ULTRA PLAN</button>
+      </div>
+      <iframe id="editframe" data-src="/edit.html" title="Claude larp edit" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;display:block;"></iframe>
     </div>
 
     <!-- MUSIC -->
@@ -693,7 +712,21 @@ function sv(id){
     v.style.display = id==='home' ? 'flex' : 'block'; // explicitly show the active view
   }
   const l=document.querySelector(`[data-v="${id}"]`);if(l)l.classList.add('on');
+  // Claude Edit: lazy-load the iframe, and pause it whenever another view is opened
+  const ef=document.getElementById('editframe');
+  if(ef){
+    if(id==='edit'&&!ef.getAttribute('src')) ef.src=ef.dataset.src;
+    else if(id!=='edit'&&ef.contentWindow) ef.contentWindow.postMessage('pause','*');
+  }
 }
+
+// Claude Edit picker
+document.querySelectorAll('.edpick button').forEach(b=>b.addEventListener('click',()=>{
+  const ef=document.getElementById('editframe');
+  if(ef.dataset.src===b.dataset.src&&ef.getAttribute('src'))return;
+  document.querySelectorAll('.edpick button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b);});
+  ef.dataset.src=b.dataset.src;ef.title=b.dataset.title;ef.src=b.dataset.src;
+}));
 
 // HOME COLUMNS
 const HGAMES=[['clappleshooter.webp','Apple Shooter'],['clcurveball.webp','Curveball'],['clgolfsunday.webp','Golf Sunday'],['cl1on1tennis.webp','1on1 Tennis'],['clevilglitch.webp','Evil Glitch'],['clbasketbros.webp','Basket Bros'],['cllosangelesshark.webp','LA Shark'],['clbeamrider.webp','Beam Rider'],['clducklife3.webp','Duck Life 3'],['cldud.webp','Dud'],['clbadmondaysimulator.webp','Bad Monday'],['cldanktomb.webp','Dank Tomb'],['clelasticface.webp','Elastic Face'],['clicedodo.webp','Ice Dodo'],['clagariolite.webp','Agar.io'],['clfeedus4.webp','Feed Us 4'],['clarmormayhem2.webp','Armor Mayhem'],['clleveldevil.webp','Level Devil'],['clblockpost.webp','Blockpost'],['clgolddiggerfrvr.webp','Gold Digger'],['clbackrooms.webp','Backrooms'],['clcoffeemaker.webp','Coffee Maker'],['clbarryhasasecret.webp','Barry Secret']];
