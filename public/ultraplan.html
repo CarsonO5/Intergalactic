@@ -12,7 +12,7 @@
   CLAUDE // ULTRA PLAN  (edit 05)
   The Ultra plan (Max 20x, renamed), drawn as an architectural plan and then built.
   - Paper sheet: a single room is the Pro plan at 1x; the drawing scales to ten rooms (10x the Pro
-    plan's usage), a week chart (one weekly limit), and a clock with a five-hour wedge that gets
+    plan's usage), a week chart (the all-models weekly limit), and a clock with a five-hour wedge that gets
     stamped NONE (verified Ultra accounts have no five-hour limit).
   - Drop: hard cut to cobalt. The plan extrudes into a skyline; the laptop closes and a cloud session
     keeps running; "Max 20x" is struck out and re-lettered "Ultra"; how to check: Settings > Usage.
@@ -429,7 +429,7 @@ async function subMix(OAC, sr, len, build, onProg) {
   const noise = ac.createBuffer(1, sr * 2, sr); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const send = (node, amt) => { const g = ac.createGain(); g.gain.value = amt; node.connect(g).connect(revIn); };
   build({ ac, duck: bus(0), master: bus(1), revIn, send, noise });
-  if (onProg) for (let s = 2; s < len; s += 2) ac.suspend(s).then(() => { onProg(s / len); ac.resume(); }).catch(() => {});
+  if (onProg && typeof ac.suspend === 'function') for (let s = 2; s < len; s += 2) ac.suspend(s).then(() => { onProg(s / len); ac.resume(); }).catch(() => {});
   return ac.startRendering();
 }
 async function renderAudio(E, onProg) {
@@ -546,7 +546,7 @@ async function renderAudio(E, onProg) {
   duck.gain.setValueAtTime(1, 0);
   for (const e of E.kick) { if (e.v < .5) continue; duck.gain.setValueAtTime(.5, e.t); duck.gain.setTargetAtTime(1, e.t + .02, .09); }
 
-  for (let s = 3; s < DUR; s += 3) ac.suspend(s).then(() => { onProg && onProg(.7 + .3 * s / DUR); ac.resume(); }).catch(() => {});
+  if (typeof ac.suspend === 'function') for (let s = 3; s < DUR; s += 3) ac.suspend(s).then(() => { onProg && onProg(.7 + .3 * s / DUR); ac.resume(); }).catch(() => {});
   const buf = await ac.startRendering();
   onProg && onProg(1);
   let pk = 1e-6;
@@ -751,7 +751,7 @@ const GEN = {
   },
   plan10: planGen(false),
   skyline: planGen(true),
-  week(a) {                                          // seven days, one limit
+  week(a) {                                          // seven days, the all-models weekly limit
     const r = a.r, HD = [6.5, 8.2, 5.6, 9.4, 7.6, 4.2, 3.1], SP = 2.3, B = .72, Y0 = -4.5, X = j => (j - 3) * SP, tot = HD.reduce((s, v) => s + v, 0);
     const base = [[-8.6, Y0, 0, 8.6, Y0, 0]], br = [[-7.7, 5.7, 0, -7.7, 6.3, 0], [-7.7, 6.3, 0, 7.7, 6.3, 0], [7.7, 6.3, 0, 7.7, 5.7, 0], [0, 6.3, 0, 0, 6.8, 0]], sB = S3(base), sBr = S3(br);
     for (let k = 0; k < N; k++) {
@@ -769,7 +769,7 @@ const GEN = {
     HD.forEach((h, j) => segL(a, boxSegs(X(j) - B, Y0, -B, X(j) + B, Y0 + h, B), INK));
     segL(a, base, INK); segL(a, br, INK);
     'MTWTFSS'.split('').forEach((d, j) => a.tag([X(j), Y0 - 1.2, B], d, '', 2));
-    a.tag([0, 6.8, 0], 'ONE WEEKLY LIMIT', 'all seven days');
+    a.tag([0, 6.8, 0], 'WEEKLY LIMIT', 'all models · 7 days');
   },
   clock(a) {                                         // the five-hour window
     const r = a.r, R = 7.6, hA = h => PI / 2 - h / 12 * TAU, P = (th, rad, z = 0) => [rad * Math.cos(th), rad * Math.sin(th), z];
@@ -839,7 +839,7 @@ const FCFG = {
   pro: { px: 2, alpha: .95, cam: { dist: 24, pitch: .95, drift: .03 } },
   plan10: { px: 2, alpha: .95, cam: { dist: 46, pitch: 1.0, drift: .02 } },
   skyline: { px: 2.3, alpha: .9, cam: { dist: 50, pitch: .3, yaw: .6, drift: .07 } },
-  week: { px: 2.2, alpha: .95, cam: { dist: 44, pitch: .18, yaw: .3, drift: -.03 } },
+  week: { px: 2.2, alpha: .95, cam: { dist: 48, pitch: .18, yaw: .3, drift: -.03 } },
   clock: { px: 2.2, alpha: .95, cam: { dist: 52, pitch: .05, yaw: -.15, drift: .03 } },
   laptopO: { px: 2.1, alpha: .9, cam: { dist: 40, pitch: .5, yaw: .55, drift: .05 } },
   laptopC: { px: 2.1, alpha: .9, cam: { dist: 40, pitch: .5, yaw: .55, drift: .05 } },
@@ -1112,7 +1112,7 @@ function titleBlock(f, t, st, th) {
 }
 
 // leader-line callouts and labels that ride on the 3D forms
-const TAGT = { pro: i => .7 + i * .3, plan10: i => at(2, 3 + i), week: i => i < 7 ? at(3, 2 * i) : at(3, 13), clock: i => i < 2 ? T.clock + .35 + i * .12 : at(4, 8), gauge: i => at(10, 2 + 2 * i), skyline: () => T.drop + BEAT };
+const TAGT = { pro: i => .7 + i * .3, plan10: i => at(2, 3 + i), week: i => i < 7 ? at(3, 2 * i) : at(3, 9), clock: i => i < 2 ? T.clock + .35 + i * .12 : at(4, 8), gauge: i => at(10, 2 + 2 * i), skyline: () => T.drop + BEAT };
 function drawTags(f, t, st, th) {
   const fm = FORM[st.B]; if (!fm.tags.length || t >= T.end) return;
   const a0 = ramp(st.u, .55, 1); if (a0 <= 0) return;
@@ -1479,6 +1479,7 @@ const rawTime = () => actx.currentTime - t0;
 function songTime() { if (!playing) return offset; return clamp(rawTime() - (actx.outputLatency || actx.baseLatency || 0), 0, DUR); }
 function stopSrc() { if (src) { src.onended = null; try { src.stop(); } catch (e) {} src.disconnect(); src = null; } }
 function play(from = offset) {
+  if (!actx || !$('start').classList.contains('gone')) { offset = from; start(); return; }   // R / hidden controls before the first play, or after the end
   if (from >= DUR - .05) from = 0;
   stopSrc(); src = actx.createBufferSource(); src.buffer = audioBuf; src.connect(out); src.start(0, from);
   t0 = actx.currentTime - from; offset = from; playing = true; setIcon(); showCtl();
@@ -1511,8 +1512,8 @@ $('bFull').onclick = () => { const d = document; if (d.fullscreenElement) d.exit
 $('bWav').onclick = () => { if (!audioBuf) return; download(new Blob([encodeWav(audioBuf)], { type: 'audio/wav' }), 'claude-ultra-plan-beat.wav'); toast('beat downloaded ♪'); };
 $('bRec').onclick = async () => {
   if (recorder) return;
-  if (!window.MediaRecorder || !view.captureStream || !recDest) { toast('video export isn\'t supported in this browser — try Chrome'); return; }
   await ensureCtx();
+  if (!window.MediaRecorder || !view.captureStream || !recDest) { toast('video export isn\'t supported in this browser — try Chrome'); return; }
   const stream = new MediaStream([...view.captureStream(30).getVideoTracks(), ...recDest.stream.getAudioTracks()]);
   const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
   const mime = types.find(m => MediaRecorder.isTypeSupported(m)) || '';
@@ -1555,7 +1556,7 @@ function loop(now) {
 (async () => {
   await fontsReady;
   $('playlbl').textContent = 'DRAFTING 32,768 POINTS…'; await nextFrame();
-  prep3D();
+  try { prep3D(); } catch (e) { console.error(e); $('playlbl').textContent = 'NEEDS WEBGL — TRY ANOTHER BROWSER'; return; }
   offset = at(6, 6); render(offset); amb.drawImage(view, 0, 0, 72, 128);
   requestAnimationFrame(loop);
   try {
