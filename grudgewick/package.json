@@ -1,0 +1,40 @@
+{
+  "name": "grudgewick",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small 2D town where 10 AI characters live, work, gossip and hold grudges while you watch.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n town,view -c yellow,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "tsx server/index.ts",
+    "dev:client": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "measure": "tsx scripts/measure.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/familjen-grotesk": "^6.0.1",
+    "@fontsource-variable/grandstander": "^6.0.1",
+    "@fontsource/old-standard-tt": "^6.0.1",
+    "better-sqlite3": "^13.2.0",
+    "concurrently": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "pixi.js": "^8.24.0",
+    "tsx": "^4.23.16",
+    "vite": "^8.4.6",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
