@@ -55,10 +55,19 @@ describe("the live transport", () => {
     expect(ledger.totals().calls).toBe(3);
   });
 
-  it("gives up at once on a bad key, for free", async () => {
+  it("spends nothing and sends nothing without a key", async () => {
+    delete process.env.ANTHROPIC_API_KEY;
+    const { gate, ledger } = makeGate({ transport: liveTransport() });
+    expect(await gate.callClaude(request())).toEqual({ ok: false, reason: "bad_key" });
+    expect(seen).toHaveLength(0);
+    expect(ledger.totals().spent).toBe(0);
+  });
+
+  it("gives up for good on a rejected key, for free", async () => {
     respond = () => ({ status: 401, body: { type: "error", error: { type: "authentication_error", message: "no" } } });
     const { gate, ledger } = makeGate({ transport: liveTransport() });
-    expect(await gate.callClaude(request())).toEqual({ ok: false, reason: "error" });
+    expect(await gate.callClaude(request())).toEqual({ ok: false, reason: "bad_key" });
+    expect(await gate.callClaude(request())).toEqual({ ok: false, reason: "bad_key" });
     expect(ledger.totals()).toEqual({ calls: 1, spent: 0 });
   });
 

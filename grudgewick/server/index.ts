@@ -44,6 +44,7 @@ const QUIET: Record<FailReason, string> = {
   calls: "Today's calls are used up. The town is quiet today.",
   no_viewer: "Nobody was watching. The town is waking up.",
   no_price: "This model has no price set, so calls are blocked. The town is quiet today.",
+  bad_key: "The API key is missing or was rejected. Check .env, then restart. The town is quiet today.",
   invalid: "", // one odd reply is not worth a notice
   error: "Claude can't be reached. The town is quiet today.",
 };

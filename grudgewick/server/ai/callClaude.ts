@@ -27,7 +27,7 @@ export interface ClaudeRequest<T> {
 export interface RawReply { text: string; stopReason: string | null; usage: Usage }
 export type Transport = (request: ClaudeRequest<unknown>, signal: AbortSignal) => Promise<RawReply>;
 
-export type FailReason = Refusal | "stopped" | "no_viewer" | "no_price" | "invalid" | "error";
+export type FailReason = Refusal | "stopped" | "no_viewer" | "no_price" | "bad_key" | "invalid" | "error";
 export type ClaudeResult<T> = { ok: true; data: T } | { ok: false; reason: FailReason };
 export type CallClaude = <T>(request: ClaudeRequest<T>) => Promise<ClaudeResult<T>>;
 
@@ -35,10 +35,12 @@ export type CallClaude = <T>(request: ClaudeRequest<T>) => Promise<ClaudeResult<
 export class TransportError extends Error {
   readonly retryable: boolean;
   readonly mayHaveBeenBilled: boolean;
-  constructor(message: string, retryable: boolean, mayHaveBeenBilled: boolean) {
+  readonly badKey: boolean;
+  constructor(message: string, retryable: boolean, mayHaveBeenBilled: boolean, badKey = false) {
     super(message);
     this.retryable = retryable;
     this.mayHaveBeenBilled = mayHaveBeenBilled;
+    this.badKey = badKey;
   }
 }
 
@@ -84,6 +86,8 @@ export class ClaudeGate {
   private readonly inFlight = new Set<AbortController>();
   private readonly waiting: (() => void)[] = [];
   private running = 0;
+  /** A rejected key stays rejected until a restart, so stop spending calls on it. */
+  private keyRejected = false;
 
   constructor(options: GateOptions) {
     this.options = options;
@@ -124,6 +128,7 @@ export class ClaudeGate {
     for (let tries = 0; ; tries++) {
       // Checked before every attempt, because a retry can outlive the budget or the audience.
       if (this.stopped) return { ok: false, reason: "stopped" };
+      if (this.keyRejected) return { ok: false, reason: "bad_key" };
       if (!mayRun()) return { ok: false, reason: "no_viewer" };
       const slot = ledger.reserve({ kind: request.kind, model: request.model, townDay: request.townDay, worstCaseUsd });
       if ("refused" in slot) return { ok: false, reason: slot.refused };
@@ -139,6 +144,10 @@ export class ClaudeGate {
         ledger.fail(slot.id, aborted ? "stopped" : "error", aborted || known.mayHaveBeenBilled);
         if (aborted) return { ok: false, reason: "stopped" };
         onProblem?.(`${request.kind} call failed (attempt ${tries + 1}): ${known.message}`);
+        if (known.badKey) {
+          this.keyRejected = true;
+          return { ok: false, reason: "bad_key" };
+        }
         if (!known.retryable || tries >= MAX_RETRIES) return { ok: false, reason: "error" };
         await new Promise((r) => setTimeout(r, (this.options.backoffMs ?? 1000) * 3 ** tries));
         continue;
@@ -170,6 +179,7 @@ export function liveTransport(): Transport {
   // Retries happen in ClaudeGate, where each one is checked against the cap and counted.
   const client = new Anthropic({ maxRetries: 0, timeout: CALL_TIMEOUT_MS });
   return async (request, signal) => {
+    if (!process.env.ANTHROPIC_API_KEY) throw new TransportError("ANTHROPIC_API_KEY is not set in .env", false, false, true);
     try {
       const { type, schema } = zodOutputFormat(request.schema);
       const message = await client.messages.create(
@@ -200,7 +210,7 @@ export function liveTransport(): Transport {
       if (error instanceof Anthropic.APIConnectionError) throw new TransportError(error.message, true, true);
       if (error instanceof Anthropic.APIError) {
         const status = error.status ?? 0;
-        throw new TransportError(`${status} ${error.name}`, status === 408 || status === 409 || status === 429 || status >= 500, false);
+        throw new TransportError(`${status} ${error.name}`, status === 408 || status === 409 || status === 429 || status >= 500, false, status === 401);
       }
       throw error;
     }
