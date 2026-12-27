@@ -78,7 +78,8 @@ export class Brain {
     };
     const [ab, ba] = [relationships.get(a.id, b.id).score, relationships.get(b.id, a.id).score];
     const shareable = [a.id, b.id].flatMap((teller) => known[teller]!
-      .filter((m) => m.factId && !(m.isTrue && m.importance >= 8 && memory.fact(m.factId)!.about.includes(teller)))
+      // Nobody passes on a false story about someone to that person's face
+      .filter((m) => m.factId && (m.isTrue || !m.people.includes(teller === a.id ? b.id : a.id)) && !(m.isTrue && m.importance >= 8 && memory.fact(m.factId)!.about.includes(teller)))
       .map((m) => ({ teller, id: `m${m.id}`, text: m.text, about: m.people })));
     return call({
       kind: "conversation", model: models.fast, system: TOWN_RULES, schema: ConversationSchema, maxTokens: 3000, effort: "low", townDay: moment.day,

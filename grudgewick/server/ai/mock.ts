@@ -164,7 +164,7 @@ function mockReflection(rng: Rng, s: Extract<Scene, { kind: "reflection" }>): Re
     memories: top.length ? top.map((m) => ({ text: m.text, importance: Math.min(9, m.importance + 1) })) : [{ text: "A quiet day. Too quiet.", importance: 3 }],
     effects: [{
       toward: worst[0], change: soften ? 6 : -4,
-      reason: soften ? "Maybe I was a bit hard on them. Maybe." : "Slept on it. Still furious.",
+      reason: soften ? "Maybe I was a bit hard on them. Maybe." : CHARACTER[s.who].grudgeAgainst === worst[0] ? `Slept on it. Still true: ${lower(CHARACTER[s.who].grudge)}` : "Slept on it. Still furious.",
     }],
     mood: soften ? "a little softer" : "stewing",
   };

@@ -116,6 +116,8 @@ export interface SlowUpdate {
 
 export interface MemoryView {
   text: string;
+  /** From before day 1 */
+  old: boolean;
   day: number;
   minute: number;
   importance: number;

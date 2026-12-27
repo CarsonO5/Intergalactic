@@ -41,7 +41,7 @@ export const PLACES: Place[] = [
   { id: "clinic", name: "the clinic", x: 39, y: 2, w: 8, h: 6, door: [42, 7], wall: 0x5aa39a, floor: 0xe6ece6,
     work: [41, 3], visit: [[43, 5], [42, 5], [44, 5], [41, 5]] },
   { id: "bakery", name: "the bakery", x: 1, y: 11, w: 9, h: 6, door: [9, 14], wall: 0xe08a3c, floor: 0xe9d5a8,
-    work: [4, 13], visit: [[6, 13], [6, 14], [7, 13], [7, 15], [8, 13], [7, 12], [8, 15]] },
+    work: [4, 13], visit: [[6, 12], [8, 12], [7, 14], [8, 15], [6, 15], [10, 12], [10, 15]] },
   { id: "home_teo", name: "Teo's cottage", x: 11, y: 11, w: 5, h: 5, door: [15, 13], wall: 0x6f8f3f, floor: 0xd8c39a,
     work: [13, 12], visit: [[13, 13], [13, 14], [12, 14]] },
   { id: "square", name: "the square", x: 17, y: 10, w: 14, h: 7, door: null, wall: 0, floor: 0,
@@ -55,7 +55,7 @@ export const PLACES: Place[] = [
   { id: "shop", name: "the shop", x: 12, y: 20, w: 8, h: 6, door: [15, 20], wall: 0x2f8f6a, floor: 0xdfd2b4,
     work: [18, 22], visit: [[16, 22], [16, 23], [15, 22], [15, 23], [14, 21], [16, 21]] },
   { id: "bar", name: "the bar", x: 21, y: 20, w: 13, h: 6, door: [27, 20], wall: 0x8a3b52, floor: 0xb98a5e,
-    work: [31, 22], visit: [[29, 22], [29, 23], [25, 23], [23, 23], [26, 23], [28, 23], [24, 22], [27, 22], [29, 21], [25, 21], [23, 21], [28, 24]] },
+    work: [31, 22], visit: [[29, 21], [29, 23], [25, 22], [27, 24], [23, 23], [27, 22], [25, 24], [23, 21]] },
 ];
 
 export const PLACE: Record<LocationId, Place> = Object.fromEntries(PLACES.map((p) => [p.id, p])) as Record<LocationId, Place>;

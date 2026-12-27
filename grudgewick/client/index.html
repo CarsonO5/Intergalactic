@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Town</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'><path fill='%23F5C33B' d='M0 0h10L0 8z'/><path fill='%23E4493A' d='M10 0v8H0z'/></svg>" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header id="bar">
+        <h1 id="town"></h1>
+        <p id="clock" aria-live="off"></p>
+        <div id="controls">
+          <button id="pause" type="button">Pause</button>
+          <div id="speeds" role="group" aria-label="Speed"></div>
+          <button id="record" type="button" title="Shortcut: V">Recording view</button>
+        </div>
+      </header>
+
+      <main id="stage" aria-label="The town">
+        <div id="canvas"></div>
+        <div id="labels"></div>
+        <div id="hook" hidden></div>
+        <p id="banner" role="status" hidden></p>
+      </main>
+
+      <aside id="side">
+        <div id="tabs" role="tablist"></div>
+        <section id="panel" tabindex="0"></section>
+        <section id="meter" aria-label="Spending"></section>
+      </aside>
+
+      <footer id="god" aria-label="Meddle with the town"></footer>
+    </div>
+    <dialog id="letter">
+      <form method="dialog">
+        <h2>Send an anonymous letter</h2>
+        <label>Who gets it? <select id="letter-to"></select></label>
+        <label>What does it say? <textarea id="letter-text" rows="4" required></textarea></label>
+        <p id="letter-count"></p>
+        <div class="row">
+          <button value="cancel" formnovalidate>Cancel</button>
+          <button value="send" class="primary">Send letter</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

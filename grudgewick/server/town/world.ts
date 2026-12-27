@@ -20,7 +20,7 @@ const NIGHT_END = 4 * 60 + 40;
 /** Night is squeezed into this share of the real day, because sleeping people are poor television. */
 const NIGHT_SHARE = 0.05;
 const NIGHT_MINUTES = DAY - NIGHT_START + NIGHT_END;
-const START_CLOCK = 6 * 60 + 50;
+const START_CLOCK = 7 * 60 + 12;
 
 const TALK_DISTANCE = 1.9;
 const EARSHOT = 5;
@@ -86,6 +86,12 @@ interface SavedState {
   speed: number;
 }
 
+/** Every story needs an opening scene. Cyrus walks into the bakery to check prices, and Dorrit is waiting. */
+const OPENING: Errand = {
+  move: { action: "confront", person: "cyrus", place: null, item: null, why: "He has walked into her own bakery to check her prices, with Gran's recipe on his conscience" },
+  at: 7 * 60 + 25, expires: 9 * 60,
+};
+
 const STRANGERS = [
   { name: "The man with the clipboard", look: "a man with a clipboard who keeps looking at weighing scales", rumor: "The man with the clipboard inspects weighing scales for a living.", truth: "The man with the clipboard is on holiday. It's a crossword.", rattles: ["teo", "gus"] },
   { name: "The woman in the good coat", look: "a woman in a very good coat, asking who writes the letters page", rumor: "The woman in the good coat is an editor from a city paper.", truth: "The woman in the good coat was lost and looking for the motorway.", rattles: ["imogen", "winifred"] },
@@ -137,7 +143,7 @@ export class World {
       countedDay: 1, paperDay: 0, pairs: {}, nextId: 1, paused: false, speed: 1,
       characters: CHARACTERS.map((c) => ({
         id: c.id, x: c.bed[0], y: c.bed[1], path: [], asleep: true, activity: "sleeping", mood: c.mood, goal: c.want,
-        items: [c.item], destination: null, override: null, errands: [], pursuit: null, avoiding: {},
+        items: [c.item], destination: null, override: null, errands: c.id === "dorrit" ? [OPENING] : [], pursuit: null, avoiding: {},
         plannedDay: 0, reflectedDay: 0, lastChat: 0,
       })),
     };
@@ -266,7 +272,6 @@ export class World {
     if (c.asleep) {
       c.asleep = false;
       c.avoiding = {};
-      c.errands = [];
     }
     if (c.plannedDay !== this.day) {
       c.plannedDay = this.day;
@@ -346,7 +351,9 @@ export class World {
     if (i < 0) return;
     const [errand] = c.errands.splice(i, 1) as [Errand];
     const { move } = errand;
-    if (whyImpossible(c.id, move, this.rules)) return;
+    const problem = whyImpossible(c.id, move, this.rules);
+    if (problem === "they are asleep") c.errands.push({ ...errand, at: this.s.clock + 10 }); // wait until they are up
+    if (problem) return;
     const quiet = move.action === "go_to" || move.action === "work" || move.action === "avoid";
     if (!quiet && this.s.chatsToday >= this.chatAllowance() + 2) {
       c.errands.push({ ...errand, at: this.s.clock + 15 }); // the town is busy talking, so try again shortly
@@ -448,7 +455,12 @@ export class World {
     this.lastChatStart = this.seconds;
     this.s.chatsToday++;
     this.s.pairs[pair(a, b)] = this.s.clock;
-    this.background(this.brain.converse({ id: a, now: this.now(ca) }, { id: b, now: this.now(cb) }, { purpose, detail }, place, this.moment(), this.s.clock).then((r) => {
+    // Whatever goes wrong, these two must get something to say, or they would stand there forever.
+    const reply = async () => this.brain.converse({ id: a, now: this.now(ca) }, { id: b, now: this.now(cb) }, { purpose, detail }, place, this.moment(), this.s.clock);
+    this.background(reply().catch((error) => {
+      console.error("[town] Could not set up a conversation:", error);
+      return { ok: false as const };
+    }).then((r) => {
       const lines = r.ok ? r.data.lines.filter((l) => l.speaker === a || l.speaker === b).slice(0, 8).map((l) => ({ speaker: l.speaker, text: trim(l.text, 180) })) : [];
       if (r.ok && lines.length >= 2) {
         chat.lines = lines;
@@ -761,7 +773,7 @@ export class World {
     return {
       type: "profile", id, mood: c.mood, goal: c.goal, items: c.items,
       memories: this.memory.relevant(id, [], this.s.clock, 8).map((m) => ({
-        text: m.text, day: Math.floor(m.clock / DAY) + 1, minute: m.clock % DAY, importance: m.importance, source: m.source, people: m.people,
+        text: m.text, old: m.clock === 0, day: Math.floor(m.clock / DAY) + 1, minute: m.clock % DAY, importance: m.importance, source: m.source, people: m.people,
         truth: m.factId ? this.memory.fact(m.factId)?.truth ?? null : null, isTrue: m.isTrue,
       })),
     };
