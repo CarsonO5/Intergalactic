@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Make no Mistakes</title>
+<meta name="claude:search" content="Website for the math rock band Claude Make no Mistakes. Visitors play short synth song previews, switch on deliberate mistakes, check show dates, meet the members and find the booking address. It looks like a proofread page with red pencil marks on pale blue.">
+<meta name="description" content="Claude Make no Mistakes is a four-piece math rock band. Hear the songs, find a show, book the band.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Gochi+Hand&display=swap">
+<style>
+/* Layout: one left-aligned proof sheet. The pencil notes sit beside the short middle line of the name. */
+:root{
+  color-scheme:light;
+  --sheet:#cbe7f3;   /* proofing blue */
+  --ink:#17226e;     /* carbon paper */
+  --pencil:#bc1d0d;  /* red pencil */
+  --fluid:#ffffff;   /* correction fluid */
+  --display:'Archivo','Arial Black',sans-serif;
+  --body:'Archivo',system-ui,sans-serif;
+  --hand:'Gochi Hand','Comic Sans MS',cursive;
+  --gutter:clamp(20px,5vw,64px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--sheet);color:var(--ink);font:400 1.0625rem/1.55 var(--body)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pencil);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:var(--gutter)}
+
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 32px;padding-block:20px}
+.mark{font:900 1.25rem var(--display);font-stretch:125%;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:8px 28px}
+nav a{font-weight:600;text-decoration:none;padding-block:4px;border-bottom:2px solid transparent}
+nav a:hover{border-bottom-color:var(--pencil)}
+
+/* name and pencil marks */
+.hero{padding-block:clamp(32px,7vw,88px) clamp(56px,9vw,112px)}
+.name{font:900 clamp(2.9rem,14vw,11rem)/1 var(--display);font-stretch:125%;letter-spacing:-.025em}
+.name .line{display:block;white-space:nowrap}
+.name .mid{padding-bottom:.17em}
+.no{position:relative;display:inline-block}
+.no svg{position:absolute;left:0;overflow:visible;fill:none;stroke:var(--pencil);stroke-linecap:round}
+.caps{top:1em;width:.66em;height:.17em;stroke-width:2.6}
+.dots{top:.89em;width:100%;height:.06em;stroke-width:.04em}
+.kill{top:.98em;width:.74em;height:.22em;stroke-width:3.2}
+.note{position:absolute;left:calc(100% + .55em);top:.35em;font:400 .27em/1 var(--hand);font-stretch:100%;letter-spacing:0;color:var(--pencil)}
+.note span{display:block;width:max-content}
+.note .cap{position:relative;transform:rotate(-6deg);font-size:.8em}
+.note .cap::after{content:"";position:absolute;left:-8%;right:-8%;top:52%;height:.08em;background:currentColor;transform:rotate(-9deg)}
+.note .stet{font-size:1.25em;margin:.05em 0 0 .7em;transform:rotate(-4deg);text-decoration:underline;text-underline-offset:.12em;text-decoration-thickness:.05em}
+
+.draw path{stroke-dasharray:100;animation:draw .4s ease-out both}
+.caps path{animation-delay:.5s}
+.caps path:nth-child(2){animation-delay:.65s}
+.caps path:nth-child(3){animation-delay:.8s}
+.kill path{animation-delay:1.9s}
+.dots{animation:reveal .5s steps(9) 2.4s both}
+.note .cap{animation:reveal .35s ease-out 1.15s both}
+.note .cap::after{animation:reveal .25s ease-out 1.9s both}
+.note .stet{animation:reveal .5s ease-out 2.7s both}
+@keyframes draw{from{stroke-dashoffset:100;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes reveal{from{clip-path:inset(-30% 100% -30% -10%)}to{clip-path:inset(-30% -10% -30% -10%)}}
+
+.intro{max-width:30ch;margin-top:clamp(28px,4vw,48px);font-size:clamp(1.3rem,2.4vw,1.8rem);line-height:1.35;font-weight:500}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px}
+.btn{display:inline-block;padding:14px 26px;border:3px solid var(--ink);border-radius:999px;background:transparent;font-weight:700;text-decoration:none}
+.btn.solid{background:var(--ink);color:var(--fluid)}
+.btn:hover{background:var(--pencil);border-color:var(--pencil);color:var(--fluid)}
+
+section{padding-block:clamp(56px,8vw,104px);scroll-margin-top:8px}
+h2{font:900 clamp(2.6rem,7vw,5rem)/1 var(--display);font-stretch:125%;letter-spacing:-.02em;margin-bottom:16px}
+h3{font:800 1.25rem/1.2 var(--display);font-stretch:112%}
+.lede{max-width:56ch;margin-bottom:36px}
+
+/* player */
+.desk{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px}
+.switch{display:flex;align-items:center;gap:12px;background:none;border:0;font-weight:700}
+.switch i{width:54px;height:30px;border:3px solid var(--ink);border-radius:999px;position:relative;background:var(--fluid)}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.switch[aria-checked="true"] i{border-color:var(--pencil)}
+.switch[aria-checked="true"] i::after{background:var(--pencil);transform:translateX(24px)}
+.tally{font-weight:600;font-variant-numeric:tabular-nums}
+.tally output{font:400 2rem/1 var(--hand);color:var(--pencil);margin-left:8px;vertical-align:-.1em}
+canvas{display:block;width:100%;height:170px;background:var(--fluid);border-radius:4px}
+.tracks{list-style:none;margin-top:20px}
+.tracks li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 20px;padding:16px 14px;border-bottom:2px solid rgba(23,34,110,.2)}
+.tracks li.playing{background:var(--fluid)}
+.play{width:52px;height:52px;border:0;border-radius:50%;background:var(--ink);color:var(--fluid);display:grid;place-items:center}
+.play:hover,.playing .play{background:var(--pencil)}
+.play svg{width:20px;height:20px;fill:currentColor}
+.play .sq,.playing .play .tri{display:none}
+.playing .play .sq{display:block}
+.tracks p{font-size:.95rem}
+.meter{font-weight:600;font-size:.95rem;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* shows */
+.sheet-white{background:var(--fluid)}
+.shows{list-style:none;margin-top:28px}
+.shows li{display:grid;grid-template-columns:minmax(9ch,14ch) 1fr auto;align-items:baseline;gap:6px 24px;padding-block:22px;border-bottom:2px solid rgba(23,34,110,.2)}
+.shows time{font-weight:700;font-variant-numeric:tabular-nums}
+.shows h3{font-size:clamp(1.4rem,3.4vw,2.2rem);font-stretch:125%;font-weight:900;width:fit-content}
+.status{font-weight:600;text-align:right}
+.shows .sold h3,.shows .past h3{text-decoration:line-through;text-decoration-color:var(--pencil);text-decoration-thickness:5px}
+.shows .sold .status{font:400 1.7rem/1 var(--hand);color:var(--pencil);transform:rotate(-5deg)}
+.shows .past{opacity:.6}
+.none-left{margin-top:20px;font-weight:600}
+
+.members{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:40px 32px;margin-top:36px}
+.members li{border-top:6px solid var(--ink);padding-top:18px}
+.members h3{font-size:1.5rem;font-weight:900}
+.role{font-weight:700;margin:6px 0 10px}
+
+.booking{background:var(--ink);color:var(--fluid)}
+.booking :focus-visible{outline-color:var(--sheet)}
+.address{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.address a{font:900 clamp(1.4rem,4.4vw,3rem)/1.2 var(--display);font-stretch:110%;overflow-wrap:anywhere}
+.booking .btn{border-color:var(--fluid);color:var(--fluid)}
+.booking .btn:hover{border-color:var(--pencil)}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 32px;padding-block:28px;font-size:.95rem}
+
+@media (max-width:620px){
+  .tracks li{grid-template-columns:auto 1fr;gap:4px 16px;padding-inline:8px}
+  .meter{grid-column:2;text-align:left}
+  .shows li{grid-template-columns:1fr auto}
+  .shows time{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <a class="mark" href="#top">CMNM</a>
+  <nav aria-label="Sections">
+    <a href="#music">Music</a>
+    <a href="#shows">Shows</a>
+    <a href="#band">Band</a>
+    <a href="#booking">Booking</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <h1 class="name">
+      <span class="line">Claude</span>
+      <span class="line mid">Make <span class="no">no<!--
+        --><svg class="dots" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path d="M4 3h.1M16 3h.1M28 3h.1M40 3h.1M52 3h.1M64 3h.1M76 3h.1M88 3h.1M98 3h.1" vector-effect="non-scaling-stroke"/></svg><!--
+        --><svg class="caps draw" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M4 4C30 2 62 6 96 3"/><path pathLength="100" d="M3 13C34 15 60 10 97 13"/><path pathLength="100" d="M6 23C32 20 70 24 94 21"/></svg><!--
+        --><svg class="kill draw" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 28C30 22 66 9 99 1"/></svg><!--
+        --><span class="note" aria-hidden="true"><span class="cap">cap?</span><span class="stet">stet</span></span></span></span>
+      <span class="line">Mistakes</span>
+    </h1>
+    <p class="intro">Four people playing math rock in odd time and insisting every note was on purpose.</p>
+    <div class="actions">
+      <button class="btn solid" type="button" id="hero-play">Play a song</button>
+      <a class="btn" href="#shows">See the shows</a>
+    </div>
+  </div>
+
+  <section id="music">
+    <div class="wrap">
+      <h2>Stet</h2>
+      <p class="lede">Our first EP. Until the recordings are done, your browser plays a short synth sketch of each song. Switch on mistakes if you want it to sound like rehearsal.</p>
+      <div class="desk">
+        <button class="switch" type="button" role="switch" aria-checked="false" id="slips"><i aria-hidden="true"></i>Allow mistakes</button>
+        <p class="tally">Mistakes this take<output id="count">0</output></p>
+      </div>
+      <canvas id="score" role="img" aria-label="Note chart of the selected song. Mistakes are circled in red."></canvas>
+      <ol class="tracks">
+        <li data-song="offbyone"><button class="play" type="button" aria-label="Play Off by One"></button><div><h3>Off by One</h3><p>We count to seven. Sometimes eight.</p></div><span class="meter">7/8 at 148 bpm</span></li>
+        <li data-song="right"><button class="play" type="button" aria-label="Play You're Absolutely Right"></button><div><h3>You're Absolutely Right</h3><p>Written to end a band argument.</p></div><span class="meter">4/4 at 128 bpm</span></li>
+        <li data-song="machine"><button class="play" type="button" aria-label="Play Works on My Machine"></button><div><h3>Works on My Machine</h3><p>Sounds great in our practice room.</p></div><span class="meter">5/4 at 136 bpm</span></li>
+        <li data-song="final"><button class="play" type="button" aria-label="Play Final v2, really final"></button><div><h3>Final v2 (really final)</h3><p>The eleventh mix.</p></div><span class="meter">9/8 at 144 bpm</span></li>
+        <li data-song="nonotes"><button class="play" type="button" aria-label="Play No Notes"></button><div><h3>No Notes</h3><p>Our producer's only feedback.</p></div><span class="meter">5/8 at 120 bpm</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="shows" class="sheet-white">
+    <div class="wrap">
+      <h2>Shows</h2>
+      <ul class="shows">
+        <li data-date="2027-01-16"><time datetime="2027-01-16">Sat 16 Jan 2027</time><div><h3>Portland</h3><p>The Margin, all ages</p></div><span class="status">$12 at the door</span></li>
+        <li data-date="2027-01-29" class="sold"><time datetime="2027-01-29">Fri 29 Jan 2027</time><div><h3>Seattle</h3><p>Carriage Return</p></div><span class="status">sold out</span></li>
+        <li data-date="2027-02-13"><time datetime="2027-02-13">Sat 13 Feb 2027</time><div><h3>Boise</h3><p>The Errata Room, 21 and over</p></div><span class="status">$10 at the door</span></li>
+        <li data-date="2027-03-05"><time datetime="2027-03-05">Fri 5 Mar 2027</time><div><h3>Vancouver</h3><p>Second Draft Hall, all ages</p></div><span class="status">$15 at the door</span></li>
+      </ul>
+      <p class="none-left" id="none-left" hidden>No shows are booked right now. <a href="#booking">Ask us to play yours.</a></p>
+    </div>
+  </section>
+
+  <section id="band">
+    <div class="wrap">
+      <h2>The band</h2>
+      <ul class="members">
+        <li><h3>June Okafor</h3><p class="role">Vocals and keys</p><p>Keeps the list of everything we've ever got wrong. Volume three is nearly full.</p></li>
+        <li><h3>Mo Castellan</h3><p class="role">Guitar</p><p>Taps every note twice to be sure. Owns one pedal and reads its manual for fun.</p></li>
+        <li><h3>Priya Nand</h3><p class="role">Bass</p><p>Counts out loud. Has been asked to stop. Has not stopped.</p></li>
+        <li><h3>Theo Brandt</h3><p class="role">Drums</p><p>Has never rushed a fill, according to Theo.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="booking" class="booking">
+    <div class="wrap">
+      <h2>Book us</h2>
+      <p class="lede">We play bars, basements, all-ages rooms and, once, a wedding. Send the date, the town and the size of the room.</p>
+      <div class="address">
+        <a href="mailto:booking@example.com" id="email">booking@example.com</a>
+        <button class="btn" type="button" id="copy">Copy address</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Errata: none.</p>
+  <p>Claude Make no Mistakes is a band and is not affiliated with Anthropic.</p>
+</footer>
+
+<script>
+(() => {
+  // meter: sixteenth notes per bar. riff: scale steps (null is a rest). shift: scale steps added on each bar.
+  const MAJOR = [0,2,4,5,7,9,11], LYDIAN = [0,2,4,6,7,9,11], DORIAN = [0,2,3,5,7,9,10], MIXO = [0,2,4,5,7,9,10];
+  const _ = null;
+  const SONGS = {
+    offbyone:{steps:14,bpm:148,bars:12,root:52,scale:LYDIAN,shift:[0,-2,3,-1],
+      riff:[0,4,7,9,4,7,11,9,7,4,9,7,4,2], kick:'x.....x.x.....', snare:'....x......x..', hat:'x.x.x.x.x.x.x.'},
+    right:{steps:16,bpm:128,bars:8,root:50,scale:MAJOR,shift:[0,3,4,3],
+      riff:[7,_,4,7,_,9,11,_,9,7,_,4,2,_,4,_], kick:'x..x..x...x.....', snare:'....x.......x...', hat:'x.x.x.x.x.x.x.x.'},
+    machine:{steps:20,bpm:136,bars:8,root:47,scale:DORIAN,shift:[0,0,-2,-1],
+      riff:[0,7,4,_,9,7,4,2,_,4,0,7,4,_,11,9,7,_,6,4], kick:'x.......x.x.....x...', snare:'....x.......x.......', hat:'x.x.x.x.x.x.x.x.x.x.'},
+    final:{steps:18,bpm:144,bars:8,root:53,scale:MIXO,shift:[0,-1,3,0],
+      riff:[9,7,4,9,7,4,11,9,7,4,2,4,7,4,2,0,2,4], kick:'x.....x.....x.....', snare:'...x.....x.....x..', hat:'xxx.xxx.xxx.xxx.x.'},
+    nonotes:{steps:10,bpm:120,bars:12,root:55,scale:MAJOR,shift:[0,0,-2,-2,3,3],
+      riff:[0,2,4,7,9,11,9,7,4,2], kick:'x.....x...', snare:'....x.....', hat:'x.x.x.x.x.'}
+  };
+
+  const freq = m => 440 * 2 ** ((m - 69) / 12);
+  const pitch = (song, step) => song.root + 12 * Math.floor(step / 7) + song.scale[((step % 7) + 7) % 7];
+
+  function compose(id){
+    const s = SONGS[id], sixteenth = 60 / s.bpm / 4, events = [];
+    for (let bar = 0; bar < s.bars; bar++){
+      const shift = s.shift[bar % s.shift.length];
+      for (let i = 0; i < s.steps; i++){
+        const t = (bar * s.steps + i) * sixteenth;
+        if (s.riff[i] !== null) events.push({t, type:'guitar', midi:pitch(s, s.riff[i] + shift)});
+        if (s.kick[i] === 'x') events.push({t, type:'kick'}, {t, type:'bass', midi:pitch(s, shift) - 12});
+        if (s.snare[i] === 'x') events.push({t, type:'snare'});
+        if (s.hat[i] === 'x') events.push({t, type:'hat'});
+      }
+    }
+    return {events, length:s.bars * s.steps * sixteenth};
+  }
+
+  /* ---------- sound ---------- */
+  let ctx, master, noise;
+  const strings = new Map();
+
+  function setup(){
+    if (ctx) return;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createDynamicsCompressor();
+    master.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate * .3, ctx.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  // Karplus-Strong plucked string
+  function string(midi){
+    if (!strings.has(midi)){
+      const sr = ctx.sampleRate, period = Math.round(sr / freq(midi));
+      const buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
+      for (let i = 0; i < period; i++) d[i] = Math.random() * 2 - 1;
+      for (let i = period; i < d.length; i++) d[i] = (d[i - period] + d[i - period + 1]) * .498;
+      strings.set(midi, buf);
+    }
+    return strings.get(midi);
+  }
+
+  function sound(e, when, out){
+    const gain = ctx.createGain();
+    gain.connect(out);
+    const fade = (level, secs) => {
+      gain.gain.setValueAtTime(level, when);
+      gain.gain.exponentialRampToValueAtTime(.001, when + secs);
+    };
+    let src;
+    if (e.type === 'guitar'){
+      src = ctx.createBufferSource(); src.buffer = string(e.midi); src.connect(gain); fade(.32, .7);
+    } else if (e.type === 'bass' || e.type === 'kick'){
+      src = ctx.createOscillator();
+      if (e.type === 'bass'){ src.type = 'triangle'; src.frequency.value = freq(e.midi); fade(.4, .3); }
+      else { src.frequency.setValueAtTime(140, when); src.frequency.exponentialRampToValueAtTime(45, when + .12); fade(.8, .22); }
+      src.connect(gain);
+    } else {
+      src = ctx.createBufferSource(); src.buffer = noise;
+      const filter = ctx.createBiquadFilter();
+      filter.type = e.type === 'hat' ? 'highpass' : 'bandpass';
+      filter.frequency.value = e.type === 'hat' ? 8000 : 1800;
+      src.connect(filter); filter.connect(gain);
+      fade(e.type === 'hat' ? .1 : .45, e.type === 'hat' ? .04 : .16);
+    }
+    src.start(when);
+    src.stop(when + .75);
+  }
+
+  /* ---------- playing a take ---------- */
+  const toggle = document.getElementById('slips');
+  const count = document.getElementById('count');
+  const canvas = document.getElementById('score');
+  const rows = [...document.querySelectorAll('.tracks li')];
+
+  let shown = {id:'offbyone', ...compose('offbyone')};  // what the chart draws
+  let take = null;                                     // what is sounding now
+
+  function slip(e){
+    if (toggle.getAttribute('aria-checked') !== 'true') return 0;
+    const r = Math.random(), pitched = e.midi !== undefined;
+    if (pitched && r < .1){ e.slip = 'wrong'; e.midi += Math.random() < .5 ? -1 : 1; return 0; }
+    if (!pitched && r < .03){ e.slip = 'dropped'; return 0; }
+    if (r > .93){ e.slip = 'late'; return .04 + Math.random() * .05; }
+    return 0;
+  }
+
+  function schedule(){
+    const {events, length, start, out} = take;
+    while (take.next < events.length && start + events[take.next].t < ctx.currentTime + .15){
+      const e = events[take.next++], delay = slip(e);
+      if (e.slip !== 'dropped') sound(e, Math.max(ctx.currentTime, start + e.t + delay), out);
+    }
+    if (ctx.currentTime > start + length + .4) stop();
+  }
+
+  function frame(){
+    if (!take) return;
+    draw(Math.max(0, ctx.currentTime - take.start));
+    take.raf = requestAnimationFrame(frame);
+  }
+
+  function mark(id){
+    rows.forEach(li => {
+      const on = li.dataset.song === id;
+      li.classList.toggle('playing', on);
+      const name = li.querySelector('h3').textContent;
+      li.querySelector('.play').setAttribute('aria-label', (on ? 'Stop ' : 'Play ') + name);
+    });
+  }
+
+  function play(id){
+    stop();
+    setup();
+    ctx.resume();
+    shown = {id, ...compose(id)};
+    const out = ctx.createGain();
+    out.connect(master);
+    take = {...shown, out, next:0, start:ctx.currentTime + .1};
+    take.timer = setInterval(schedule, 25);
+    mark(id);
+    schedule();
+    frame();
+  }
+
+  function stop(){
+    if (!take) return;
+    const done = take;
+    take = null;
+    clearInterval(done.timer);
+    cancelAnimationFrame(done.raf);
+    const heard = Math.max(0, ctx.currentTime - done.start);
+    done.out.disconnect();
+    mark(null);
+    draw(heard);
+  }
+
+  /* ---------- note chart ---------- */
+  function draw(now){
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)){
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    const g = canvas.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue('--ink').trim(), pencil = css.getPropertyValue('--pencil').trim();
+    const {events, length} = shown;
+    shown.heard = now;
+    const midis = events.filter(e => e.type === 'guitar').map(e => e.midi);
+    const low = Math.min(...midis), high = Math.max(...midis);
+    const x = t => 12 + t / length * (w - 24);
+    const drumRow = {kick:h - 12, bass:h - 12, snare:h - 22, hat:h - 32};
+    const y = e => e.type === 'guitar' ? 14 + (high - e.midi) / (high - low || 1) * (h - 68) : drumRow[e.type];
+
+    let slips = 0;
+    for (const e of events){
+      const px = x(e.t), py = y(e), heard = now > 0 && e.t <= now;
+      g.globalAlpha = heard ? 1 : now > 0 ? .25 : .55;
+      g.fillStyle = ink;
+      if (e.slip !== 'dropped') g.fillRect(px, py - 2, e.type === 'guitar' ? 5 : 3, 4);
+      if (e.slip && heard){
+        slips++;
+        g.globalAlpha = 1; g.strokeStyle = pencil; g.lineWidth = 1.6;
+        g.beginPath(); g.ellipse(px + 2, py, 8, 6, -.35, .3, Math.PI * 2.15); g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+    if (take){ g.fillStyle = pencil; g.fillRect(x(Math.min(now, length)), 0, 2, h); }
+    count.textContent = slips;
+  }
+
+  /* ---------- controls ---------- */
+  const icons = '<svg class="tri" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2l13 8-13 8z"/></svg><svg class="sq" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg>';
+  rows.forEach(li => {
+    const button = li.querySelector('.play');
+    button.innerHTML = icons;
+    button.addEventListener('click', () => take && take.id === li.dataset.song ? stop() : play(li.dataset.song));
+  });
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-checked', toggle.getAttribute('aria-checked') !== 'true'));
+  document.getElementById('hero-play').addEventListener('click', () => {
+    play('offbyone');
+    document.getElementById('music').scrollIntoView();
+  });
+  new ResizeObserver(() => { if (!take) draw(shown.heard || 0); }).observe(canvas);
+
+  /* shows that have happened are crossed off */
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const shows = [...document.querySelectorAll('.shows li')];
+  shows.filter(li => li.dataset.date < today).forEach(li => {
+    li.className = 'past';
+    li.querySelector('.status').textContent = 'Played';
+  });
+  document.getElementById('none-left').hidden = shows.some(li => li.dataset.date >= today);
+
+  const copy = document.getElementById('copy'), email = document.getElementById('email');
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(email.textContent); copy.textContent = 'Copied'; }
+    catch {
+      getSelection().selectAllChildren(email);
+      copy.textContent = 'Press Ctrl+C or Cmd+C';
+    }
+  });
+})();
+</script>
+</body>
+</html>
